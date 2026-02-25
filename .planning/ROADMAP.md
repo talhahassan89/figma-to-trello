@@ -1,0 +1,51 @@
+# Roadmap: Figma to Trello Extension
+
+## Overview
+
+Two phases deliver the full v1 workflow. Phase 1 establishes the architectural scaffold and secure credential management — this must be correct before any feature work begins. Phase 2 builds the end-to-end comment selection and card creation workflow on that foundation. Both phases together produce a shippable plugin that converts design review comments into Trello cards with full context.
+
+## Phases
+
+**Phase Numbering:**
+- Integer phases (1, 2, 3): Planned milestone work
+- Decimal phases (2.1, 2.2): Urgent insertions (marked with INSERTED)
+
+Decimal phases appear between their surrounding integers in numeric order.
+
+- [ ] **Phase 1: Foundation and Auth** - Scaffold the two-thread architecture, register the plugin, implement credential storage and auth UI with onboarding guidance
+- [ ] **Phase 2: Comment-to-Card Workflow** - Fetch page-scoped comments, multi-select for export, create Trello cards with full context including board/list selection
+
+## Phase Details
+
+### Phase 1: Foundation and Auth
+**Goal**: Designer can configure and authenticate the plugin so it is ready to access Figma comments and create Trello cards
+**Depends on**: Nothing (first phase)
+**Requirements**: AUTH-01, AUTH-02, AUTH-03, AUTH-04, UX-01, UX-02
+**Success Criteria** (what must be TRUE):
+  1. Designer can open the plugin and see a setup screen that explains how to get a Figma PAT (with a link to Figma settings) and how to get a Trello API key and user token (with a link to Trello auth URL)
+  2. Designer can enter a Figma PAT and Trello key/token, and the plugin validates and stores them so they persist across plugin restarts
+  3. Designer can see their current auth status (which services are connected and which are not) at a glance within the plugin UI
+  4. Designer can log out and have all stored credentials securely cleared, returning the plugin to the unauthenticated state
+**Plans**: TBD
+
+### Phase 2: Comment-to-Card Workflow
+**Goal**: Designer can fetch comments from the current Figma page, select which ones become tasks, add context, and create Trello cards with full traceability
+**Depends on**: Phase 1
+**Requirements**: COMMENT-01, COMMENT-02, COMMENT-03, COMMENT-04, COMMENT-05, TASK-01, TASK-02, TASK-03, TASK-04, TASK-05, UX-03
+**Success Criteria** (what must be TRUE):
+  1. Designer can run the plugin on any Figma page and see only the comments from that page (not the whole file), including each comment's text, component name, author, and timestamp
+  2. Designer can select any combination of comments using checkboxes and optionally add notes to each selected comment before exporting
+  3. Designer can choose which Trello board and list the cards land in, with both populated dynamically from their actual Trello account
+  4. Designer can create Trello cards for all selected comments in one action, with each card containing: comment text, any added notes, a direct Figma link, creation date, and page name
+  5. Designer sees a success confirmation with a link to each created card, or a clear error message with a retry option if creation fails — and loading/empty states are shown during all async operations
+**Plans**: TBD
+
+## Progress
+
+**Execution Order:**
+Phases execute in numeric order: 1 → 2
+
+| Phase | Plans Complete | Status | Completed |
+|-------|----------------|--------|-----------|
+| 1. Foundation and Auth | 0/TBD | Not started | - |
+| 2. Comment-to-Card Workflow | 0/TBD | Not started | - |

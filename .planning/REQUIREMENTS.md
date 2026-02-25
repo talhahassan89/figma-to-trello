@@ -87,6 +87,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-02 | Phase 1 | Pending |
 | AUTH-03 | Phase 1 | Pending |
 | AUTH-04 | Phase 1 | Pending |
+| UX-01 | Phase 1 | Pending |
+| UX-02 | Phase 1 | Pending |
 | COMMENT-01 | Phase 2 | Pending |
 | COMMENT-02 | Phase 2 | Pending |
 | COMMENT-03 | Phase 2 | Pending |
@@ -97,8 +99,6 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TASK-03 | Phase 2 | Pending |
 | TASK-04 | Phase 2 | Pending |
 | TASK-05 | Phase 2 | Pending |
-| UX-01 | Phase 2 | Pending |
-| UX-02 | Phase 2 | Pending |
 | UX-03 | Phase 2 | Pending |
 
 **Coverage:**
@@ -108,4 +108,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after initial definition*
+*Last updated: 2026-02-25 after roadmap creation*
