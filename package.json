@@ -1,0 +1,42 @@
+{
+  "name": "figma-to-trello",
+  "version": "0.1.0",
+  "scripts": {
+    "build": "build-figma-plugin --minify",
+    "watch": "build-figma-plugin --watch",
+    "test": "vitest run"
+  },
+  "figma-plugin": {
+    "name": "Figma to Trello",
+    "id": "1608774258126076998",
+    "api": "1.0.0",
+    "documentAccess": "dynamic-page",
+    "enablePrivatePluginApi": true,
+    "editorType": [
+      "figma"
+    ],
+    "networkAccess": {
+      "allowedDomains": [
+        "https://api.figma.com",
+        "https://api.trello.com"
+      ],
+      "reasoning": "Fetches Figma file comments via REST API and creates Trello cards on behalf of the user."
+    },
+    "main": {
+      "src": "src/code.ts",
+      "handler": "default"
+    },
+    "ui": "src/ui.tsx"
+  },
+  "devDependencies": {
+    "@create-figma-plugin/build": "^4.0.3",
+    "@figma/plugin-typings": "^1.123.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.18"
+  },
+  "dependencies": {
+    "@create-figma-plugin/ui": "^4.0.3",
+    "@create-figma-plugin/utilities": "^4.0.3",
+    "preact": "^10.28.4"
+  }
+}
