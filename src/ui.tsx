@@ -1,8 +1,10 @@
-console.log('UI thread loaded')
+console.log('UI module starting')
 
 import { h, render } from 'preact'
 import { useState, useEffect } from 'preact/hooks'
 import type { UIMessage, SandboxMessage } from './types/messages'
+
+console.log('Imports complete')
 
 // Helper: send a typed message to the sandbox
 function sendToSandbox(msg: UIMessage) {
@@ -53,8 +55,10 @@ async function runCorsTest(): Promise<{
 }
 
 function App() {
+  console.log('App component rendering')
   const [corsResult, setCorsResult] = useState<string>('Running CORS test...')
   const [bridgeResult, setBridgeResult] = useState<string>('Waiting for sandbox...')
+  console.log('App state initialized')
 
   useEffect(() => {
     // Set up message receiver from sandbox
@@ -105,4 +109,7 @@ function App() {
   )
 }
 
+console.log('About to call render')
+console.log('App container:', document.getElementById('app'))
 render(<App />, document.getElementById('app')!)
+console.log('Render called')
