@@ -30,7 +30,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 Plans:
 - [x] 01-01-PLAN.md — Plugin registration, project scaffold, build pipeline verification (COMPLETE)
-- [ ] 01-02-PLAN.md — Typed message bridge, clientStorage round-trip, CORS prototype test
+- [x] 01-02-PLAN.md — Typed message bridge, clientStorage round-trip, CORS prototype test (COMPLETE)
 - [ ] 01-03-PLAN.md — API validation services, useAuth hook, AuthSetup form with blur validation
 - [ ] 01-04-PLAN.md — Persistent status header badges, StatusScreen, logout with confirmation, closePlugin handlers
 
@@ -53,5 +53,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation and Auth | 1/4 | In Progress | 2026-02-26 |
+| 1. Foundation and Auth | 2/4 | In Progress | 2026-02-26 |
 | 2. Comment-to-Card Workflow | 0/TBD | Awaiting Phase 1 | - |
