@@ -1,7 +1,8 @@
+// Vanilla HTML/JS UI - no framework dependencies to avoid bundler permission policy issues
+// This file contains pure JavaScript that will be compiled to ui.js by the build tool
+
 console.log('UI module starting')
 
-import { h, render } from 'preact'
-import { useState, useEffect } from 'preact/hooks'
 import type { UIMessage, SandboxMessage } from './types/messages'
 
 console.log('Imports complete')
@@ -12,9 +13,6 @@ function sendToSandbox(msg: UIMessage) {
 }
 
 // CORS test: verify both APIs are reachable from inside the plugin iframe
-// These hardcoded values are ONLY for the CORS test and will be replaced by user input in Plan 03.
-// The tokens are intentionally invalid — we only care about the HTTP status code, not auth success.
-// An HTTP 401/403 response proves CORS is NOT blocked (a CORS block produces a TypeError, not a status code).
 async function runCorsTest(): Promise<{
   figmaOk: boolean
   trelloOk: boolean
@@ -35,7 +33,6 @@ async function runCorsTest(): Promise<{
       headers: { 'X-Figma-Token': 'cors-test-invalid-token' }
     })
     figmaStatus = figmaRes.status
-    // 401/403 = CORS works, API reachable. TypeError = CORS blocked.
     figmaOk = figmaRes.status === 401 || figmaRes.status === 403 || figmaRes.status === 200
   } catch (e) {
     figmaError = String(e)
@@ -54,62 +51,68 @@ async function runCorsTest(): Promise<{
   return { figmaOk, trelloOk, figmaStatus, trelloStatus, figmaError, trelloError }
 }
 
-function App() {
-  console.log('App component rendering')
-  const [corsResult, setCorsResult] = useState<string>('Running CORS test...')
-  const [bridgeResult, setBridgeResult] = useState<string>('Waiting for sandbox...')
-  console.log('App state initialized')
+// Initialize UI elements
+console.log('About to initialize UI')
 
-  useEffect(() => {
-    // Set up message receiver from sandbox
-    const handleMessage = async (event: MessageEvent) => {
-      const msg = event.data?.pluginMessage as SandboxMessage | undefined
-      if (!msg) return
+const appContainer = document.getElementById('app')
+console.log('App container:', appContainer)
 
-      if (msg.type === 'STORED_TOKENS') {
-        setBridgeResult(
-          `Bridge OK — figmaPat: ${msg.figmaPat ? 'found' : 'empty'}, trelloApiKey: ${msg.trelloApiKey ? 'found' : 'empty'}, trelloToken: ${msg.trelloToken ? 'found' : 'empty'}`
-        )
+if (appContainer) {
+  // Create UI structure
+  const html = `
+    <div style="padding: 16px; font-family: sans-serif; font-size: 12px;">
+      <h3 style="margin: 0 0 8px; font-size: 14px;">Phase 1 — Bridge & CORS Test</h3>
+      <p><strong>Sandbox bridge:</strong> <span id="bridge-result">Waiting for sandbox...</span></p>
+      <p><strong>CORS test:</strong> <span id="cors-result">Starting CORS test...</span></p>
+      <p style="color: #888; font-size: 11px;">Both should show "CORS OK" before proceeding to Plan 03.</p>
+    </div>
+  `
+  appContainer.innerHTML = html
+  console.log('UI initialized')
+
+  // Set up message receiver from sandbox
+  const handleMessage = async (event: MessageEvent) => {
+    const msg = event.data?.pluginMessage as SandboxMessage | undefined
+    if (!msg) return
+
+    const bridgeEl = document.getElementById('bridge-result')
+    const corsEl = document.getElementById('cors-result')
+
+    if (msg.type === 'STORED_TOKENS') {
+      if (bridgeEl) {
+        bridgeEl.textContent = `Bridge OK — figmaPat: ${msg.figmaPat ? 'found' : 'empty'}, trelloApiKey: ${msg.trelloApiKey ? 'found' : 'empty'}, trelloToken: ${msg.trelloToken ? 'found' : 'empty'}`
       }
+    }
 
-      if (msg.type === 'CORS_TEST_READY') {
-        const result = await runCorsTest()
-        setCorsResult(
+    if (msg.type === 'CORS_TEST_READY') {
+      const result = await runCorsTest()
+      if (corsEl) {
+        corsEl.textContent =
           `Figma API: ${result.figmaOk ? 'CORS OK' : 'CORS FAIL'} (HTTP ${result.figmaStatus}${result.figmaError ? ' — ' + result.figmaError : ''}) | ` +
           `Trello API: ${result.trelloOk ? 'CORS OK' : 'CORS FAIL'} (HTTP ${result.trelloStatus}${result.trelloError ? ' — ' + result.trelloError : ''})`
-        )
-      }
-
-      if (msg.type === 'TOKENS_SAVED') {
-        setBridgeResult('TOKENS_SAVED received — storage round-trip confirmed')
-      }
-
-      if (msg.type === 'TOKENS_CLEARED') {
-        setBridgeResult('TOKENS_CLEARED received — logout round-trip confirmed')
       }
     }
 
-    window.onmessage = handleMessage
-
-    // Trigger CORS test via sandbox (sandbox responds with CORS_TEST_READY which triggers actual fetches)
-    sendToSandbox({ type: 'CORS_TEST_REQUEST' })
-
-    return () => {
-      window.onmessage = null
+    if (msg.type === 'TOKENS_SAVED') {
+      if (bridgeEl) {
+        bridgeEl.textContent = 'TOKENS_SAVED received — storage round-trip confirmed'
+      }
     }
-  }, [])
 
-  return (
-    <div style={{ padding: 16, fontFamily: 'sans-serif', fontSize: 12 }}>
-      <h3 style={{ margin: '0 0 8px' }}>Phase 1 — Bridge & CORS Test</h3>
-      <p><strong>Sandbox bridge:</strong> {bridgeResult}</p>
-      <p><strong>CORS test:</strong> {corsResult}</p>
-      <p style={{ color: '#888' }}>Both should show "CORS OK" before proceeding to Plan 03.</p>
-    </div>
-  )
+    if (msg.type === 'TOKENS_CLEARED') {
+      if (bridgeEl) {
+        bridgeEl.textContent = 'TOKENS_CLEARED received — logout round-trip confirmed'
+      }
+    }
+  }
+
+  window.onmessage = handleMessage
+
+  // Trigger CORS test via sandbox
+  console.log('Sending CORS_TEST_REQUEST to sandbox')
+  sendToSandbox({ type: 'CORS_TEST_REQUEST' })
+
+  console.log('UI setup complete')
+} else {
+  console.error('App container not found!')
 }
-
-console.log('About to call render')
-console.log('App container:', document.getElementById('app'))
-render(<App />, document.getElementById('app')!)
-console.log('Render called')
