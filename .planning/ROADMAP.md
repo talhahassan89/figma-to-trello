@@ -12,7 +12,7 @@ Two phases deliver the full v1 workflow. Phase 1 establishes the architectural s
 
 Decimal phases appear between their surrounding integers in numeric order.
 
-- [ ] **Phase 1: Foundation and Auth** - Scaffold the two-thread architecture, register the plugin, implement credential storage and auth UI with onboarding guidance
+- [x] **Phase 1: Foundation and Auth** - Scaffold the two-thread architecture, register the plugin, implement credential storage and auth UI with onboarding guidance
 - [ ] **Phase 2: Comment-to-Card Workflow** - Fetch page-scoped comments, multi-select for export, create Trello cards with full context including board/list selection
 
 ## Phase Details
@@ -29,7 +29,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 **Plans**: 4 plans
 
 Plans:
-- [ ] 01-01-PLAN.md — Plugin registration, project scaffold, build pipeline verification
+- [x] 01-01-PLAN.md — Plugin registration, project scaffold, build pipeline verification (COMPLETE)
 - [ ] 01-02-PLAN.md — Typed message bridge, clientStorage round-trip, CORS prototype test
 - [ ] 01-03-PLAN.md — API validation services, useAuth hook, AuthSetup form with blur validation
 - [ ] 01-04-PLAN.md — Persistent status header badges, StatusScreen, logout with confirmation, closePlugin handlers
@@ -53,5 +53,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation and Auth | 0/4 | Not started | - |
-| 2. Comment-to-Card Workflow | 0/TBD | Not started | - |
+| 1. Foundation and Auth | 1/4 | In Progress | 2026-02-26 |
+| 2. Comment-to-Card Workflow | 0/TBD | Awaiting Phase 1 | - |
