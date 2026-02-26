@@ -26,7 +26,13 @@ Decimal phases appear between their surrounding integers in numeric order.
   2. Designer can enter a Figma PAT and Trello key/token, and the plugin validates and stores them so they persist across plugin restarts
   3. Designer can see their current auth status (which services are connected and which are not) at a glance within the plugin UI
   4. Designer can log out and have all stored credentials securely cleared, returning the plugin to the unauthenticated state
-**Plans**: TBD
+**Plans**: 4 plans
+
+Plans:
+- [ ] 01-01-PLAN.md — Plugin registration, project scaffold, build pipeline verification
+- [ ] 01-02-PLAN.md — Typed message bridge, clientStorage round-trip, CORS prototype test
+- [ ] 01-03-PLAN.md — API validation services, useAuth hook, AuthSetup form with blur validation
+- [ ] 01-04-PLAN.md — Persistent status header badges, StatusScreen, logout with confirmation, closePlugin handlers
 
 ### Phase 2: Comment-to-Card Workflow
 **Goal**: Designer can fetch comments from the current Figma page, select which ones become tasks, add context, and create Trello cards with full traceability
@@ -47,5 +53,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation and Auth | 0/TBD | Not started | - |
+| 1. Foundation and Auth | 0/4 | Not started | - |
 | 2. Comment-to-Card Workflow | 0/TBD | Not started | - |
