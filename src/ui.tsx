@@ -56,7 +56,7 @@ function App() {
 
   useEffect(() => {
     // Set up message receiver from sandbox
-    window.onmessage = async (event: MessageEvent) => {
+    const handleMessage = async (event: MessageEvent) => {
       const msg = event.data?.pluginMessage as SandboxMessage | undefined
       if (!msg) return
 
@@ -83,8 +83,14 @@ function App() {
       }
     }
 
+    window.onmessage = handleMessage
+
     // Trigger CORS test via sandbox (sandbox responds with CORS_TEST_READY which triggers actual fetches)
     sendToSandbox({ type: 'CORS_TEST_REQUEST' })
+
+    return () => {
+      window.onmessage = null
+    }
   }, [])
 
   return (
