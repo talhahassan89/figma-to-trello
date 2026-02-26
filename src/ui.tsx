@@ -1,3 +1,5 @@
+console.log('UI thread loaded')
+
 import { h, render } from 'preact'
 import { useState, useEffect } from 'preact/hooks'
 import type { UIMessage, SandboxMessage } from './types/messages'

@@ -29,8 +29,18 @@ if (fs.existsSync(uiJsPath)) {
   <div id="create-figma-plugin"><div id="app"></div></div>
   <script>
     __FIGMA_COMMAND__ = '';
+    __SHOW_UI_DATA__ = undefined;
   </script>
   <script src="ui.js"></script>
+  <script>
+    // Suppress any errors from the handler dispatcher trying to run in UI-only context
+    // The ui.js IIFE will attempt to call a handler, but we're UI-only
+    window.addEventListener('error', function(event) {
+      if (event.message && event.message.includes('is not a function')) {
+        event.preventDefault();
+      }
+    });
+  </script>
 </body>
 </html>
 `;
