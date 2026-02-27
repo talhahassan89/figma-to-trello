@@ -1,118 +1,515 @@
-// Vanilla HTML/JS UI - no framework dependencies to avoid bundler permission policy issues
-// This file contains pure JavaScript that will be compiled to ui.js by the build tool
+// UI entry point — inline HTML/CSS/JS approach (proven working in Figma sandbox)
+// External script tags are blocked; all logic must be compiled into ui.js by the bundler.
+// The "component" pattern is implemented as plain TypeScript functions, not a framework.
 
-console.log('UI module starting')
+import type { UIMessage, SandboxMessage, AuthState } from './types/messages'
+import { validateFigmaPat } from './services/figmaApi'
+import { validateTrelloCredentials } from './services/trelloApi'
 
-import type { UIMessage, SandboxMessage } from './types/messages'
+// ---------------------------------------------------------------------------
+// Message bridge helper
+// ---------------------------------------------------------------------------
 
-console.log('Imports complete')
-
-// Helper: send a typed message to the sandbox
 function sendToSandbox(msg: UIMessage) {
   parent.postMessage({ pluginMessage: msg }, '*')
 }
 
-// CORS test: verify both APIs are reachable from inside the plugin iframe
-async function runCorsTest(): Promise<{
-  figmaOk: boolean
-  trelloOk: boolean
-  figmaStatus: number
-  trelloStatus: number
-  figmaError?: string
-  trelloError?: string
-}> {
-  let figmaOk = false
-  let trelloOk = false
-  let figmaStatus = 0
-  let trelloStatus = 0
-  let figmaError: string | undefined
-  let trelloError: string | undefined
+// ---------------------------------------------------------------------------
+// Auth state machine
+// ---------------------------------------------------------------------------
 
-  try {
-    const figmaRes = await fetch('https://api.figma.com/v1/me', {
-      headers: { 'X-Figma-Token': 'cors-test-invalid-token' }
-    })
-    figmaStatus = figmaRes.status
-    figmaOk = figmaRes.status === 401 || figmaRes.status === 403 || figmaRes.status === 200
-  } catch (e) {
-    figmaError = String(e)
-    figmaOk = false
-  }
-
-  try {
-    const trelloRes = await fetch('https://api.trello.com/1/members/me?key=cors-test-invalid&token=cors-test-invalid')
-    trelloStatus = trelloRes.status
-    trelloOk = trelloRes.status === 401 || trelloRes.status === 403 || trelloRes.status === 200
-  } catch (e) {
-    trelloError = String(e)
-    trelloOk = false
-  }
-
-  return { figmaOk, trelloOk, figmaStatus, trelloStatus, figmaError, trelloError }
+interface StoredTokens {
+  figmaPat: string
+  trelloApiKey: string
+  trelloToken: string
 }
 
-// Initialize UI elements
-console.log('About to initialize UI')
+let authState: AuthState = 'LOADING'
+let storedTokens: StoredTokens | null = null
+let tokenInvalidError: string | undefined
 
-const appContainer = document.getElementById('app')
-console.log('App container:', appContainer)
+function saveTokens(figmaPat: string, trelloApiKey: string, trelloToken: string) {
+  sendToSandbox({ type: 'SAVE_TOKENS', figmaPat, trelloApiKey, trelloToken })
+}
 
-if (appContainer) {
-  // Create UI structure
-  const html = `
-    <div style="padding: 16px; font-family: sans-serif; font-size: 12px;">
-      <h3 style="margin: 0 0 8px; font-size: 14px;">Phase 1 — Bridge & CORS Test</h3>
-      <p><strong>Sandbox bridge:</strong> <span id="bridge-result">Waiting for sandbox...</span></p>
-      <p><strong>CORS test:</strong> <span id="cors-result">Starting CORS test...</span></p>
-      <p style="color: #888; font-size: 11px;">Both should show "CORS OK" before proceeding to Plan 03.</p>
+function clearTokens() {
+  sendToSandbox({ type: 'CLEAR_TOKENS' })
+}
+
+function setAuthState(state: AuthState, tokens?: StoredTokens, error?: string) {
+  authState = state
+  storedTokens = tokens ?? null
+  tokenInvalidError = error
+  render()
+}
+
+// ---------------------------------------------------------------------------
+// Validation state for each field
+// ---------------------------------------------------------------------------
+
+type FieldState = 'idle' | 'validating' | 'valid' | 'invalid'
+
+let figmaPatValue = ''
+let figmaPatState: FieldState = 'idle'
+let figmaPatError = ''
+
+let trelloKeyValue = ''
+let trelloKeyState: FieldState = 'idle'
+let trelloKeyError = ''
+
+let trelloTokenValue = ''
+let trelloTokenState: FieldState = 'idle'
+let trelloTokenError = ''
+
+let isSaving = false
+
+// ---------------------------------------------------------------------------
+// Styles (injected once)
+// ---------------------------------------------------------------------------
+
+const CSS = `
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: 12px;
+    color: var(--figma-color-text, #333);
+    background: var(--figma-color-bg, #fff);
+  }
+
+  #app {
+    padding: 16px;
+    max-width: 360px;
+  }
+
+  /* Loading state */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 80px;
+    color: var(--figma-color-text-secondary, #666);
+  }
+
+  /* Auth form */
+  .auth-form { width: 100%; }
+
+  .section {
+    border: 1px solid var(--figma-color-border, #e5e5e5);
+    border-radius: 6px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+
+  .section-title {
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 8px;
+    color: var(--figma-color-text, #111);
+  }
+
+  .section-link {
+    display: inline-block;
+    font-size: 11px;
+    color: #18a0fb;
+    text-decoration: none;
+    margin-bottom: 10px;
+  }
+  .section-link:hover { text-decoration: underline; }
+
+  /* Field wrapper */
+  .field-wrap {
+    position: relative;
+    margin-top: 6px;
+  }
+
+  .field-label {
+    font-size: 11px;
+    color: var(--figma-color-text-secondary, #666);
+    margin-bottom: 4px;
+    display: block;
+  }
+
+  .field-input {
+    width: 100%;
+    height: 28px;
+    padding: 0 28px 0 8px;
+    border: 1px solid var(--figma-color-border, #d0d0d0);
+    border-radius: 4px;
+    font-size: 12px;
+    font-family: inherit;
+    background: var(--figma-color-bg, #fff);
+    color: var(--figma-color-text, #333);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus {
+    border-color: #18a0fb;
+  }
+  .field-input.valid  { border-color: #1bc47d; }
+  .field-input.invalid { border-color: #f24822; }
+
+  /* Inline indicator (spinner / check / cross) inside field */
+  .field-indicator {
+    position: absolute;
+    right: 7px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 13px;
+    line-height: 1;
+    pointer-events: none;
+  }
+
+  @keyframes spin {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to   { transform: translateY(-50%) rotate(360deg); }
+  }
+  .field-indicator.spinning {
+    animation: spin 0.8s linear infinite;
+    color: var(--figma-color-text-secondary, #888);
+  }
+
+  .field-error {
+    font-size: 11px;
+    color: #f24822;
+    margin-top: 3px;
+    min-height: 14px;
+  }
+
+  /* Error banner for TOKEN_INVALID */
+  .error-banner {
+    background: #fff3f0;
+    border: 1px solid #f24822;
+    border-radius: 4px;
+    padding: 8px 10px;
+    font-size: 11px;
+    color: #f24822;
+    margin-bottom: 12px;
+  }
+
+  /* Save button */
+  .save-btn {
+    width: 100%;
+    height: 32px;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, opacity 0.15s;
+  }
+  .save-btn:enabled {
+    background: #18a0fb;
+    color: #fff;
+  }
+  .save-btn:enabled:hover { background: #0d8fe0; }
+  .save-btn:disabled {
+    background: var(--figma-color-bg-disabled, #e0e0e0);
+    color: var(--figma-color-text-disabled, #999);
+    cursor: not-allowed;
+  }
+
+  /* Authenticated placeholder */
+  .auth-ok {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 12px;
+    color: #1bc47d;
+    font-size: 13px;
+    font-weight: 500;
+  }
+`
+
+// ---------------------------------------------------------------------------
+// Render helpers
+// ---------------------------------------------------------------------------
+
+function indicatorHTML(state: FieldState): string {
+  if (state === 'validating') return '<span class="field-indicator spinning">⟳</span>'
+  if (state === 'valid')      return '<span class="field-indicator" style="color:#1bc47d">✓</span>'
+  if (state === 'invalid')    return '<span class="field-indicator" style="color:#f24822">✗</span>'
+  return ''
+}
+
+function inputClass(state: FieldState): string {
+  if (state === 'valid')   return 'field-input valid'
+  if (state === 'invalid') return 'field-input invalid'
+  return 'field-input'
+}
+
+function allValid(): boolean {
+  return figmaPatState === 'valid' && trelloKeyState === 'valid' && trelloTokenState === 'valid'
+}
+
+// ---------------------------------------------------------------------------
+// Main render — replaces #app innerHTML
+// ---------------------------------------------------------------------------
+
+function render() {
+  const app = document.getElementById('app')
+  if (!app) return
+
+  if (authState === 'LOADING') {
+    app.innerHTML = '<div class="loading">Loading…</div>'
+    return
+  }
+
+  if (authState === 'AUTHENTICATED') {
+    app.innerHTML = `<div class="auth-ok">✓ Authenticated — status screen coming in Plan 04</div>`
+    return
+  }
+
+  // UNAUTHENTICATED or TOKEN_INVALID — show auth form
+  const errorBanner = authState === 'TOKEN_INVALID'
+    ? `<div class="error-banner">Stored credentials are no longer valid: ${tokenInvalidError ?? 'Please re-enter your credentials.'}</div>`
+    : ''
+
+  const trelloAuthUrl = trelloKeyValue
+    ? `https://trello.com/1/authorize?expiration=never&name=FigmaToTrello&scope=read,write&response_type=token&key=${encodeURIComponent(trelloKeyValue)}`
+    : 'https://trello.com/1/authorize?expiration=never&name=FigmaToTrello&scope=read,write&response_type=token&key='
+
+  const saveLabel = isSaving ? 'Saving…' : 'Save credentials'
+  const saveDisabled = (!allValid() || isSaving) ? 'disabled' : ''
+
+  app.innerHTML = `
+    <div class="auth-form">
+      ${errorBanner}
+
+      <!-- Figma section -->
+      <div class="section">
+        <div class="section-title">Figma</div>
+        <a class="section-link" id="figma-link" href="#" data-url="https://www.figma.com/settings">Get your Figma PAT →</a>
+
+        <div class="field-wrap">
+          <label class="field-label" for="figma-pat">Personal Access Token</label>
+          <input
+            id="figma-pat"
+            type="password"
+            class="${inputClass(figmaPatState)}"
+            placeholder="figd_…"
+            value="${escapeAttr(figmaPatValue)}"
+            autocomplete="off"
+          />
+          ${indicatorHTML(figmaPatState)}
+        </div>
+        <div class="field-error" id="figma-pat-err">${figmaPatError}</div>
+      </div>
+
+      <!-- Trello section -->
+      <div class="section">
+        <div class="section-title">Trello</div>
+        <a class="section-link" id="trello-link" href="#" data-url="${trelloAuthUrl}">Get your Trello token →</a>
+
+        <div class="field-wrap">
+          <label class="field-label" for="trello-key">API Key</label>
+          <input
+            id="trello-key"
+            type="password"
+            class="${inputClass(trelloKeyState)}"
+            placeholder="32-character key"
+            value="${escapeAttr(trelloKeyValue)}"
+            autocomplete="off"
+          />
+          ${indicatorHTML(trelloKeyState)}
+        </div>
+        <div class="field-error" id="trello-key-err">${trelloKeyError}</div>
+
+        <div class="field-wrap" style="margin-top:8px">
+          <label class="field-label" for="trello-token">User Token</label>
+          <input
+            id="trello-token"
+            type="password"
+            class="${inputClass(trelloTokenState)}"
+            placeholder="64-character token"
+            value="${escapeAttr(trelloTokenValue)}"
+            autocomplete="off"
+          />
+          ${indicatorHTML(trelloTokenState)}
+        </div>
+        <div class="field-error" id="trello-token-err">${trelloTokenError}</div>
+      </div>
+
+      <button class="save-btn" id="save-btn" ${saveDisabled}>${saveLabel}</button>
     </div>
   `
-  appContainer.innerHTML = html
-  console.log('UI initialized')
 
-  // Set up message receiver from sandbox
-  const handleMessage = async (event: MessageEvent) => {
-    const msg = event.data?.pluginMessage as SandboxMessage | undefined
-    if (!msg) return
+  attachHandlers()
+}
 
-    const bridgeEl = document.getElementById('bridge-result')
-    const corsEl = document.getElementById('cors-result')
+function escapeAttr(s: string): string {
+  return s.replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+}
 
-    if (msg.type === 'STORED_TOKENS') {
-      if (bridgeEl) {
-        bridgeEl.textContent = `Bridge OK — figmaPat: ${msg.figmaPat ? 'found' : 'empty'}, trelloApiKey: ${msg.trelloApiKey ? 'found' : 'empty'}, trelloToken: ${msg.trelloToken ? 'found' : 'empty'}`
+// ---------------------------------------------------------------------------
+// Event handlers (re-attached on every render)
+// ---------------------------------------------------------------------------
+
+function attachHandlers() {
+  // External link handler — uses figma.openExternal via sandbox message
+  const figmaLink = document.getElementById('figma-link')
+  if (figmaLink) {
+    figmaLink.addEventListener('click', (e) => {
+      e.preventDefault()
+      const url = (figmaLink as HTMLAnchorElement).dataset.url ?? 'https://www.figma.com/settings'
+      sendToSandbox({ type: 'OPEN_URL', url })
+    })
+  }
+
+  const trelloLink = document.getElementById('trello-link')
+  if (trelloLink) {
+    trelloLink.addEventListener('click', (e) => {
+      e.preventDefault()
+      const url = (trelloLink as HTMLAnchorElement).dataset.url ?? 'https://trello.com'
+      sendToSandbox({ type: 'OPEN_URL', url })
+    })
+  }
+
+  // Figma PAT field
+  const figmaPat = document.getElementById('figma-pat') as HTMLInputElement | null
+  if (figmaPat) {
+    figmaPat.addEventListener('input', () => { figmaPatValue = figmaPat.value })
+    figmaPat.addEventListener('blur', async () => {
+      if (!figmaPatValue.trim()) {
+        figmaPatState = 'idle'; figmaPatError = ''; render(); return
       }
-    }
+      figmaPatState = 'validating'; render()
+      const result = await validateFigmaPat(figmaPatValue.trim())
+      figmaPatState = result.valid ? 'valid' : 'invalid'
+      figmaPatError = result.error ?? ''
+      render()
+    })
+  }
 
-    if (msg.type === 'CORS_TEST_READY') {
-      const result = await runCorsTest()
-      if (corsEl) {
-        corsEl.textContent =
-          `Figma API: ${result.figmaOk ? 'CORS OK' : 'CORS FAIL'} (HTTP ${result.figmaStatus}${result.figmaError ? ' — ' + result.figmaError : ''}) | ` +
-          `Trello API: ${result.trelloOk ? 'CORS OK' : 'CORS FAIL'} (HTTP ${result.trelloStatus}${result.trelloError ? ' — ' + result.trelloError : ''})`
+  // Trello API Key field
+  const trelloKey = document.getElementById('trello-key') as HTMLInputElement | null
+  if (trelloKey) {
+    trelloKey.addEventListener('input', () => { trelloKeyValue = trelloKey.value })
+    trelloKey.addEventListener('blur', async () => {
+      if (!trelloKeyValue.trim()) {
+        trelloKeyState = 'idle'; trelloKeyError = ''; render(); return
       }
-    }
+      // Validate key+token only if token already entered; otherwise just mark key pending
+      if (trelloTokenValue.trim()) {
+        trelloKeyState = 'validating'; render()
+        const result = await validateTrelloCredentials(trelloKeyValue.trim(), trelloTokenValue.trim())
+        trelloKeyState = result.valid ? 'valid' : 'invalid'
+        trelloTokenState = result.valid ? 'valid' : 'invalid'
+        trelloKeyError = result.valid ? '' : (result.error ?? 'Invalid credentials')
+        trelloTokenError = result.valid ? '' : (result.error ?? 'Invalid credentials')
+      } else {
+        // Key entered but token not yet — reset to idle, will validate together on token blur
+        trelloKeyState = 'idle'
+        trelloKeyError = ''
+      }
+      render()
+    })
+  }
 
-    if (msg.type === 'TOKENS_SAVED') {
-      if (bridgeEl) {
-        bridgeEl.textContent = 'TOKENS_SAVED received — storage round-trip confirmed'
+  // Trello Token field — always validates both key + token together
+  const trelloToken = document.getElementById('trello-token') as HTMLInputElement | null
+  if (trelloToken) {
+    trelloToken.addEventListener('input', () => { trelloTokenValue = trelloToken.value })
+    trelloToken.addEventListener('blur', async () => {
+      if (!trelloTokenValue.trim()) {
+        trelloTokenState = 'idle'; trelloTokenError = ''; render(); return
       }
-    }
+      if (!trelloKeyValue.trim()) {
+        trelloTokenState = 'invalid'
+        trelloTokenError = 'Enter your API key first'
+        render(); return
+      }
+      trelloKeyState = 'validating'; trelloTokenState = 'validating'; render()
+      const result = await validateTrelloCredentials(trelloKeyValue.trim(), trelloTokenValue.trim())
+      trelloKeyState = result.valid ? 'valid' : 'invalid'
+      trelloTokenState = result.valid ? 'valid' : 'invalid'
+      trelloKeyError = result.valid ? '' : (result.error ?? 'Invalid credentials')
+      trelloTokenError = result.valid ? '' : (result.error ?? 'Invalid credentials')
+      render()
+    })
+  }
 
-    if (msg.type === 'TOKENS_CLEARED') {
-      if (bridgeEl) {
-        bridgeEl.textContent = 'TOKENS_CLEARED received — logout round-trip confirmed'
+  // Save button
+  const saveBtn = document.getElementById('save-btn') as HTMLButtonElement | null
+  if (saveBtn) {
+    saveBtn.addEventListener('click', async () => {
+      if (!allValid() || isSaving) return
+      isSaving = true; render()
+      saveTokens(figmaPatValue.trim(), trelloKeyValue.trim(), trelloTokenValue.trim())
+      // TOKENS_SAVED response handled in message handler below
+    })
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Message handler (sandbox → UI)
+// ---------------------------------------------------------------------------
+
+window.onmessage = async (event: MessageEvent) => {
+  const msg = event.data?.pluginMessage as SandboxMessage | undefined
+  if (!msg) return
+
+  if (msg.type === 'STORED_TOKENS') {
+    if (msg.figmaPat && msg.trelloApiKey && msg.trelloToken) {
+      // Tokens exist — validate them before marking AUTHENTICATED
+      const tokens: StoredTokens = {
+        figmaPat: msg.figmaPat,
+        trelloApiKey: msg.trelloApiKey,
+        trelloToken: msg.trelloToken,
       }
+      const [figmaResult, trelloResult] = await Promise.all([
+        validateFigmaPat(tokens.figmaPat),
+        validateTrelloCredentials(tokens.trelloApiKey, tokens.trelloToken),
+      ])
+
+      if (figmaResult.valid && trelloResult.valid) {
+        setAuthState('AUTHENTICATED', tokens)
+      } else {
+        const errorMsg = !figmaResult.valid
+          ? `Figma: ${figmaResult.error}`
+          : `Trello: ${trelloResult.error}`
+        // Pre-fill fields for re-auth
+        figmaPatValue = tokens.figmaPat
+        trelloKeyValue = tokens.trelloApiKey
+        trelloTokenValue = tokens.trelloToken
+        figmaPatState = 'invalid'; figmaPatError = figmaResult.error ?? ''
+        trelloKeyState = 'invalid'; trelloKeyError = !figmaResult.valid ? '' : (trelloResult.error ?? '')
+        trelloTokenState = 'invalid'; trelloTokenError = !figmaResult.valid ? '' : (trelloResult.error ?? '')
+        setAuthState('TOKEN_INVALID', undefined, errorMsg)
+      }
+    } else {
+      // No tokens stored
+      setAuthState('UNAUTHENTICATED')
     }
   }
 
-  window.onmessage = handleMessage
+  if (msg.type === 'TOKENS_SAVED') {
+    isSaving = false
+    setAuthState('AUTHENTICATED', {
+      figmaPat: figmaPatValue.trim(),
+      trelloApiKey: trelloKeyValue.trim(),
+      trelloToken: trelloTokenValue.trim(),
+    })
+  }
 
-  // Trigger CORS test via sandbox
-  console.log('Sending CORS_TEST_REQUEST to sandbox')
-  sendToSandbox({ type: 'CORS_TEST_REQUEST' })
-
-  console.log('UI setup complete')
-} else {
-  console.error('App container not found!')
+  if (msg.type === 'TOKENS_CLEARED') {
+    figmaPatValue = ''; figmaPatState = 'idle'; figmaPatError = ''
+    trelloKeyValue = ''; trelloKeyState = 'idle'; trelloKeyError = ''
+    trelloTokenValue = ''; trelloTokenState = 'idle'; trelloTokenError = ''
+    isSaving = false
+    setAuthState('UNAUTHENTICATED')
+  }
 }
+
+// ---------------------------------------------------------------------------
+// Bootstrap — inject CSS and request stored tokens from sandbox
+// ---------------------------------------------------------------------------
+
+const styleEl = document.createElement('style')
+styleEl.textContent = CSS
+document.head.appendChild(styleEl)
+
+render() // Show LOADING state immediately
+
+sendToSandbox({ type: 'GET_TOKENS' }) // Ask sandbox for stored tokens

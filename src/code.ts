@@ -38,6 +38,10 @@ export default async function () {
       figma.ui.postMessage(reply)
     }
 
+    if (msg.type === 'OPEN_URL') {
+      figma.openExternal(msg.url)
+    }
+
     if (msg.type === 'CORS_TEST_REQUEST') {
       // Signal UI to begin CORS test
       const reply: SandboxMessage = { type: 'CORS_TEST_READY' }

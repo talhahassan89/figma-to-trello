@@ -3,6 +3,7 @@ export type UIMessage =
   | { type: 'SAVE_TOKENS'; figmaPat: string; trelloApiKey: string; trelloToken: string }
   | { type: 'GET_TOKENS' }
   | { type: 'CLEAR_TOKENS' }
+  | { type: 'OPEN_URL'; url: string }   // Delegate openExternal to sandbox (has Figma API access)
   | { type: 'CORS_TEST_REQUEST' } // Used during CORS prototype test only
 
 // Messages sent FROM the sandbox TO the UI thread
