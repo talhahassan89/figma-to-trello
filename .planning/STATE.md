@@ -10,12 +10,12 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 1 of 2 (Foundation and Auth)
-Plan: 3 of 6 in current phase (01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
-Status: **READY TO EXECUTE** — 01-03a complete; Figma API service done
-Last activity: 2026-02-27 — 01-03a complete: validateFigmaPat service with retry logic
-Next: Execute 01-03b → 01-03c → 01-04a → 01-04b sequentially
+Plan: 4 of 6 in current phase (01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
+Status: **READY TO EXECUTE** — 01-03b complete; Trello API service done
+Last activity: 2026-02-27 — 01-03b complete: validateTrelloCredentials service with retry logic
+Next: Execute 01-03c → 01-04a → 01-04b sequentially
 
-Progress: [█████░░░░░░░] 42% (API service complete; ready to build auth UI)
+Progress: [██████░░░░░░] 50% (Both API services complete; ready to build auth UI)
 
 ## Performance Metrics
 
@@ -55,6 +55,11 @@ Recent decisions affecting current work:
   - ClientStorage operations abstracted through message bridge for UI thread access
   - HTML wrapper includes error suppression for bundler permission policy compatibility
 
+- **01-03b Completed Decisions:**
+  - No retry on 401/403 — auth failures are deterministic (same as 01-03a)
+  - AbortController pattern for 10s timeout (matches 01-03a exactly)
+  - Trello name fallback chain: data.fullName ?? data.username ?? "Unknown"
+
 - **01-03a Completed Decisions:**
   - No retry on 401/403 — auth failures are deterministic, retrying wastes time
   - Retry only on transient errors (5xx, 429, network, timeout)
@@ -92,6 +97,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-27
-Stopped at: Completed 01-03a-PLAN.md — Figma API validation service with retry logic
+Stopped at: Completed 01-03b-PLAN.md — Trello API validation service with retry logic
 Resume file: None
-Next: 01-03b (auth form UI — inline HTML/CSS/JS approach)
+Next: 01-03c (auth form UI — inline HTML/CSS/JS approach)
