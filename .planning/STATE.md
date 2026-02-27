@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 1 of 2 (Foundation and Auth)
-Plan: 2 of 6 in current phase (01-02 CODE-COMPLETE, 01-01 VERIFIED)
-Status: **READY TO EXECUTE** — Phase broken into 6 smaller plans; inline JS solution proven
-Last activity: 2026-02-27 — Phase 1 restructured for granular execution
-Next: Execute Plans 01-03a → 01-03b → 01-03c → 01-04a → 01-04b sequentially
+Plan: 3 of 6 in current phase (01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
+Status: **READY TO EXECUTE** — 01-03a complete; Figma API service done
+Last activity: 2026-02-27 — 01-03a complete: validateFigmaPat service with retry logic
+Next: Execute 01-03b → 01-03c → 01-04a → 01-04b sequentially
 
-Progress: [████░░░░░░░░] 33% (code-complete for foundation; ready to build auth UI)
+Progress: [█████░░░░░░░] 42% (API service complete; ready to build auth UI)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 2
-- Average duration: 85 min
-- Total execution time: 170 min
+- Total plans completed: 3
+- Average duration: 62 min
+- Total execution time: 185 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
-| 01-foundation-and-auth | 2 | 2 | 85 min |
+| 01-foundation-and-auth | 3 | 6 | 62 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (45 min), 01-02 (125 min)
-- Trend: Increasing complexity (bundler debugging added time)
+- Last 5 plans: 01-01 (45 min), 01-02 (125 min), 01-03a (15 min)
+- Trend: Decreasing (focused, single-responsibility plans execute fast)
 
 *Updated after each plan completion*
 
@@ -54,6 +54,12 @@ Recent decisions affecting current work:
   - CORS test uses intentionally invalid tokens (HTTP status proves connectivity, TypeError proves blocking)
   - ClientStorage operations abstracted through message bridge for UI thread access
   - HTML wrapper includes error suppression for bundler permission policy compatibility
+
+- **01-03a Completed Decisions:**
+  - No retry on 401/403 — auth failures are deterministic, retrying wastes time
+  - Retry only on transient errors (5xx, 429, network, timeout)
+  - AbortController pattern for 10s timeout (broad sandbox compatibility)
+  - Name fallback chain: data.name ?? data.email ?? "Unknown"
 
 - **Earlier Phase Decisions:**
   - Start with one platform (Trello) — simplest API, validate before expanding
@@ -85,7 +91,7 @@ None yet.
 
 ## Session Continuity
 
-Last session: 2026-02-26
-Stopped at: Phase 01-02 execution complete (code-complete; platform limitation on Preact rendering)
+Last session: 2026-02-27
+Stopped at: Completed 01-03a-PLAN.md — Figma API validation service with retry logic
 Resume file: None
-Next: Plan 03 (auth form) — evaluate alternative UI approach due to bundler permission policy
+Next: 01-03b (auth form UI — inline HTML/CSS/JS approach)
