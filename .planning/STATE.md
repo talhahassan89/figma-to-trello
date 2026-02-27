@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 1 of 2 (Foundation and Auth)
-Plan: 4 of 6 in current phase (01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
-Status: **READY TO EXECUTE** — 01-03b complete; Trello API service done
-Last activity: 2026-02-27 — 01-03b complete: validateTrelloCredentials service with retry logic
-Next: Execute 01-03c → 01-04a → 01-04b sequentially
+Plan: 5 of 6 in current phase (01-03c COMPLETE, 01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
+Status: **READY TO EXECUTE** — 01-03c complete; auth form with blur validation done
+Last activity: 2026-02-27 — 01-03c complete: auth state machine + two-section auth form with blur validation
+Next: Execute 01-04a → 01-04b sequentially
 
-Progress: [██████░░░░░░] 50% (Both API services complete; ready to build auth UI)
+Progress: [████████░░░░] 67% (Auth form complete; ready for status screen and logout)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 3
-- Average duration: 62 min
-- Total execution time: 185 min
+- Total plans completed: 4
+- Average duration: 48 min
+- Total execution time: 210 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
-| 01-foundation-and-auth | 3 | 6 | 62 min |
+| 01-foundation-and-auth | 4 | 6 | 53 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (45 min), 01-02 (125 min), 01-03a (15 min)
-- Trend: Decreasing (focused, single-responsibility plans execute fast)
+- Last 5 plans: 01-01 (45 min), 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min)
+- Trend: Fast and stable (focused single-responsibility plans)
 
 *Updated after each plan completion*
 
@@ -42,6 +42,12 @@ Progress: [██████░░░░░░] 50% (Both API services complete
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
+
+- **01-03c Completed Decisions:**
+  - Inline HTML/CSS/JS in ui.tsx only — external scripts are blocked in Figma sandbox; no React/Preact components
+  - Key+token validated atomically — both Trello fields show valid/invalid together
+  - Stored tokens re-validated on every plugin open — avoids stale AUTHENTICATED state
+  - OPEN_URL delegated via message bridge — UI thread cannot call figma.openExternal directly
 
 - **01-01 Completed Decisions:**
   - Permanent plugin ID registered and committed before code (prevents silent user data loss if ID changes)
@@ -83,7 +89,7 @@ None yet.
   - Root cause: `<script src="ui.js"></script>` tags blocked in sandbox
   - Solution tested: Inline `<script>` tags work perfectly
   - Proof: Status page working with inline JS, DOM manipulation, and message bridge communication
-  - Implementation: Rewrite Plans 01-03 and 01-04 to use inline HTML/CSS/JS instead of bundled external files
+  - Implementation: All UI logic lives in ui.tsx and is bundled inline by build-figma-plugin
 
 **Known Limitations (Design Decisions):**
 - **Resolved:** Distribution decision — chose private plugin (enablePrivatePluginApi: true) for MVP
@@ -97,6 +103,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-27
-Stopped at: Completed 01-03b-PLAN.md — Trello API validation service with retry logic
+Stopped at: Completed 01-03c-PLAN.md — auth state machine + two-section auth form with blur validation
 Resume file: None
-Next: 01-03c (auth form UI — inline HTML/CSS/JS approach)
+Next: 01-04a (status screen and logout — Plan 04 will replace AUTHENTICATED placeholder)
