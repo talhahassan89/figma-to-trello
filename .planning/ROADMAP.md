@@ -31,10 +31,10 @@ Decimal phases appear between their surrounding integers in numeric order.
 Plans:
 - [x] 01-01-PLAN.md — Plugin registration, project scaffold, build pipeline verification (COMPLETE)
 - [x] 01-02-PLAN.md — Typed message bridge, clientStorage round-trip, CORS prototype test (COMPLETE)
-- [ ] 01-03a-PLAN.md — Figma API validation service with retry logic
-- [ ] 01-03b-PLAN.md — Trello API validation service with retry logic
-- [ ] 01-03c-PLAN.md — AuthSetup form, useAuth state machine, App root component
-- [ ] 01-04a-PLAN.md — Persistent status header with service badges
+- [x] 01-03a-PLAN.md — Figma API validation service with retry logic (COMPLETE)
+- [x] 01-03b-PLAN.md — Trello API validation service with retry logic (COMPLETE)
+- [x] 01-03c-PLAN.md — AuthSetup form, useAuth state machine, App root component (COMPLETE)
+- [x] 01-04a-PLAN.md — Persistent status header with service badges (COMPLETE)
 - [ ] 01-04b-PLAN.md — StatusScreen, logout confirmation, plugin shutdown
 
 ### Phase 2: Comment-to-Card Workflow
@@ -56,5 +56,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation and Auth | 2/6 | In Progress | Ongoing |
+| 1. Foundation and Auth | 6/6 | In Progress | Ongoing |
 | 2. Comment-to-Card Workflow | 0/TBD | Awaiting Phase 1 | - |

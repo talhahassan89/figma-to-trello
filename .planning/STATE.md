@@ -10,19 +10,19 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 1 of 2 (Foundation and Auth)
-Plan: 5 of 6 in current phase (01-03c COMPLETE, 01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
-Status: **READY TO EXECUTE** — 01-03c complete; auth form with blur validation done
-Last activity: 2026-02-27 — 01-03c complete: auth state machine + two-section auth form with blur validation
-Next: Execute 01-04a → 01-04b sequentially
+Plan: 6 of 6 in current phase (01-04a COMPLETE, 01-03c COMPLETE, 01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
+Status: **PHASE NEARLY COMPLETE** — 01-04a complete; persistent header with status badges done
+Last activity: 2026-02-27 — 01-04a complete: persistent header with clickable Figma/Trello status badges
+Next: Execute 01-04b for final Phase 1 completion (status screen and logout)
 
-Progress: [████████░░░░] 67% (Auth form complete; ready for status screen and logout)
+Progress: [██████████░░] 83% (Header complete; status screen and logout remaining)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 4
-- Average duration: 48 min
-- Total execution time: 210 min
+- Total plans completed: 5
+- Average duration: 42 min
+- Total execution time: 222 min
 
 **By Phase:**
 
@@ -31,8 +31,8 @@ Progress: [████████░░░░] 67% (Auth form complete; ready 
 | 01-foundation-and-auth | 4 | 6 | 53 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-01 (45 min), 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min)
-- Trend: Fast and stable (focused single-responsibility plans)
+- Last 5 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min)
+- Trend: Fast and stable (focused single-responsibility plans, trending downward)
 
 *Updated after each plan completion*
 
@@ -42,6 +42,12 @@ Progress: [████████░░░░] 67% (Auth form complete; ready 
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
+
+- **01-04a Completed Decisions:**
+  - Header always visible in all states (auth form, authenticated, token invalid) for consistent UX
+  - Connection status derived directly from authState (AUTHENTICATED = connected, others = disconnected)
+  - Badge clicks trigger clearTokens() to force re-authentication flow
+  - CSS custom properties (--badge-color) used for dynamic badge coloring
 
 - **01-03c Completed Decisions:**
   - Inline HTML/CSS/JS in ui.tsx only — external scripts are blocked in Figma sandbox; no React/Preact components
