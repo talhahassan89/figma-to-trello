@@ -5,6 +5,7 @@
 import type { UIMessage, SandboxMessage, AuthState } from './types/messages'
 import { validateFigmaPat } from './services/figmaApi'
 import { validateTrelloCredentials } from './services/trelloApi'
+import { renderHeader, getHeaderCSS, attachHeaderHandlers } from './components/Header'
 
 // ---------------------------------------------------------------------------
 // Message bridge helper
@@ -34,6 +35,12 @@ function saveTokens(figmaPat: string, trelloApiKey: string, trelloToken: string)
 
 function clearTokens() {
   sendToSandbox({ type: 'CLEAR_TOKENS' })
+}
+
+function handleBadgeClick(service: 'figma' | 'trello') {
+  // When a status badge is clicked, trigger re-authentication
+  // This clears stored tokens and shows the auth form to let user re-enter credentials
+  clearTokens()
 }
 
 function setAuthState(state: AuthState, tokens?: StoredTokens, error?: string) {
@@ -220,6 +227,8 @@ const CSS = `
     font-size: 13px;
     font-weight: 500;
   }
+
+  ${getHeaderCSS()}
 `
 
 // ---------------------------------------------------------------------------
@@ -256,8 +265,31 @@ function render() {
     return
   }
 
+  // Determine connection status for header
+  const figmaConnected = authState === 'AUTHENTICATED'
+  const trelloConnected = authState === 'AUTHENTICATED'
+
+  // Render header with badge click handlers
+  const headerHTML = renderHeader({
+    figmaConnected,
+    trelloConnected,
+    onFigmaClick: () => handleBadgeClick('figma'),
+    onTrelloClick: () => handleBadgeClick('trello'),
+  })
+
   if (authState === 'AUTHENTICATED') {
-    app.innerHTML = `<div class="auth-ok">✓ Authenticated — status screen coming in Plan 04</div>`
+    app.innerHTML = `
+      ${headerHTML}
+      <div class="app-content">
+        <div class="auth-ok">✓ Authenticated — status screen coming in Plan 04</div>
+      </div>
+    `
+    attachHeaderHandlers({
+      figmaConnected,
+      trelloConnected,
+      onFigmaClick: () => handleBadgeClick('figma'),
+      onTrelloClick: () => handleBadgeClick('trello'),
+    })
     return
   }
 
@@ -274,7 +306,9 @@ function render() {
   const saveDisabled = (!allValid() || isSaving) ? 'disabled' : ''
 
   app.innerHTML = `
-    <div class="auth-form">
+    ${headerHTML}
+    <div class="app-content">
+      <div class="auth-form">
       ${errorBanner}
 
       <!-- Figma section -->
@@ -332,10 +366,17 @@ function render() {
       </div>
 
       <button class="save-btn" id="save-btn" ${saveDisabled}>${saveLabel}</button>
+      </div>
     </div>
   `
 
   attachHandlers()
+  attachHeaderHandlers({
+    figmaConnected,
+    trelloConnected,
+    onFigmaClick: () => handleBadgeClick('figma'),
+    onTrelloClick: () => handleBadgeClick('trello'),
+  })
 }
 
 function escapeAttr(s: string): string {
