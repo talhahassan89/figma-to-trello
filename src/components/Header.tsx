@@ -6,6 +6,7 @@ export interface HeaderProps {
   trelloConnected: boolean
   onFigmaClick: () => void
   onTrelloClick: () => void
+  onLogout?: () => void
 }
 
 /**
@@ -34,6 +35,7 @@ export function renderHeader(props: HeaderProps): string {
           <span class="badge-status">${trelloStatus}</span>
         </button>
       </div>
+      ${props.onLogout ? '<button class="header-logout" id="header-logout" title="Logout">⋯</button>' : ''}
     </div>
   `
 }
@@ -113,6 +115,23 @@ export function getHeaderCSS(): string {
       --badge-color: #f24822;
     }
 
+    .header-logout {
+      flex-shrink: 0;
+      padding: 6px 8px;
+      border: none;
+      background: transparent;
+      color: var(--figma-color-text-secondary, #666);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: color 0.15s;
+      font-family: inherit;
+    }
+
+    .header-logout:hover {
+      color: var(--figma-color-text, #333);
+    }
+
     /* Ensure app content area adjusts for header */
     #app {
       display: flex;
@@ -140,5 +159,10 @@ export function attachHeaderHandlers(props: HeaderProps): void {
   const trelloBadge = document.getElementById('header-trello-badge')
   if (trelloBadge) {
     trelloBadge.addEventListener('click', props.onTrelloClick)
+  }
+
+  const logoutBtn = document.getElementById('header-logout')
+  if (logoutBtn && props.onLogout) {
+    logoutBtn.addEventListener('click', props.onLogout)
   }
 }

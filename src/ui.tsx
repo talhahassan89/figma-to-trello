@@ -6,6 +6,7 @@ import type { UIMessage, SandboxMessage, AuthState } from './types/messages'
 import { validateFigmaPat } from './services/figmaApi'
 import { validateTrelloCredentials } from './services/trelloApi'
 import { renderHeader, getHeaderCSS, attachHeaderHandlers } from './components/Header'
+import { renderStatusScreen, getStatusScreenCSS } from './components/StatusScreen'
 
 // ---------------------------------------------------------------------------
 // Message bridge helper
@@ -28,6 +29,7 @@ interface StoredTokens {
 let authState: AuthState = 'LOADING'
 let storedTokens: StoredTokens | null = null
 let tokenInvalidError: string | undefined
+let showLogoutDialog = false
 
 function saveTokens(figmaPat: string, trelloApiKey: string, trelloToken: string) {
   sendToSandbox({ type: 'SAVE_TOKENS', figmaPat, trelloApiKey, trelloToken })
@@ -41,6 +43,24 @@ function handleBadgeClick(service: 'figma' | 'trello') {
   // When a status badge is clicked, trigger re-authentication
   // This clears stored tokens and shows the auth form to let user re-enter credentials
   clearTokens()
+}
+
+function showLogoutConfirmation() {
+  // Show the logout confirmation dialog
+  showLogoutDialog = true
+  render()
+}
+
+function confirmLogout() {
+  // User confirmed logout — clear tokens and show auth form
+  showLogoutDialog = false
+  clearTokens()
+}
+
+function cancelLogout() {
+  // User cancelled logout — dismiss dialog
+  showLogoutDialog = false
+  render()
 }
 
 function setAuthState(state: AuthState, tokens?: StoredTokens, error?: string) {
@@ -217,18 +237,78 @@ const CSS = `
     cursor: not-allowed;
   }
 
-  /* Authenticated placeholder */
-  .auth-ok {
+  /* Logout confirmation dialog */
+  .logout-dialog-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.5);
     display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 12px;
-    color: #1bc47d;
-    font-size: 13px;
+    justify-content: center;
+    z-index: 1000;
+  }
+
+  .logout-dialog {
+    background: var(--figma-color-bg, #fff);
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    max-width: 320px;
+    width: 90%;
+  }
+
+  .logout-dialog-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--figma-color-text, #333);
+    margin-bottom: 12px;
+  }
+
+  .logout-dialog-message {
+    font-size: 12px;
+    color: var(--figma-color-text-secondary, #666);
+    line-height: 1.4;
+    margin-bottom: 20px;
+  }
+
+  .logout-dialog-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+  }
+
+  .logout-dialog-btn {
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: none;
+    font-size: 12px;
     font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+
+  .logout-dialog-btn.cancel {
+    background: var(--figma-color-bg-secondary, #f0f0f0);
+    color: var(--figma-color-text, #333);
+  }
+  .logout-dialog-btn.cancel:hover {
+    background: var(--figma-color-border, #e0e0e0);
+  }
+
+  .logout-dialog-btn.confirm {
+    background: #f24822;
+    color: #fff;
+  }
+  .logout-dialog-btn.confirm:hover {
+    background: #d63a18;
   }
 
   ${getHeaderCSS()}
+  ${getStatusScreenCSS()}
 `
 
 // ---------------------------------------------------------------------------
@@ -278,18 +358,51 @@ function render() {
   })
 
   if (authState === 'AUTHENTICATED') {
+    const statusScreenHTML = renderStatusScreen({
+      onLogout: showLogoutConfirmation,
+    })
+
+    const logoutDialogHTML = showLogoutDialog
+      ? `
+        <div class="logout-dialog-overlay">
+          <div class="logout-dialog">
+            <div class="logout-dialog-title">Clear credentials?</div>
+            <div class="logout-dialog-message">
+              This will remove all stored credentials and return you to the setup form.
+            </div>
+            <div class="logout-dialog-buttons">
+              <button class="logout-dialog-btn cancel" id="logout-cancel">Cancel</button>
+              <button class="logout-dialog-btn confirm" id="logout-confirm">Clear credentials</button>
+            </div>
+          </div>
+        </div>
+      `
+      : ''
+
+    // Re-render header for authenticated state with logout option
+    const authenticatedHeaderHTML = renderHeader({
+      figmaConnected,
+      trelloConnected,
+      onFigmaClick: () => handleBadgeClick('figma'),
+      onTrelloClick: () => handleBadgeClick('trello'),
+      onLogout: showLogoutConfirmation,
+    })
+
     app.innerHTML = `
-      ${headerHTML}
+      ${authenticatedHeaderHTML}
       <div class="app-content">
-        <div class="auth-ok">✓ Authenticated — status screen coming in Plan 04</div>
+        ${statusScreenHTML}
       </div>
+      ${logoutDialogHTML}
     `
     attachHeaderHandlers({
       figmaConnected,
       trelloConnected,
       onFigmaClick: () => handleBadgeClick('figma'),
       onTrelloClick: () => handleBadgeClick('trello'),
+      onLogout: showLogoutConfirmation,
     })
+    attachLogoutHandlers()
     return
   }
 
@@ -386,6 +499,30 @@ function escapeAttr(s: string): string {
 // ---------------------------------------------------------------------------
 // Event handlers (re-attached on every render)
 // ---------------------------------------------------------------------------
+
+function attachLogoutHandlers() {
+  // Logout confirmation dialog handlers (only present in AUTHENTICATED state with dialog open)
+  const logoutCancel = document.getElementById('logout-cancel') as HTMLButtonElement | null
+  if (logoutCancel) {
+    logoutCancel.addEventListener('click', cancelLogout)
+  }
+
+  const logoutConfirm = document.getElementById('logout-confirm') as HTMLButtonElement | null
+  if (logoutConfirm) {
+    logoutConfirm.addEventListener('click', confirmLogout)
+  }
+
+  // Also allow clicking outside the dialog to cancel
+  const overlay = document.querySelector('.logout-dialog-overlay') as HTMLElement | null
+  if (overlay) {
+    overlay.addEventListener('click', (e) => {
+      // Only close if clicking on the overlay itself, not the dialog content
+      if (e.target === overlay) {
+        cancelLogout()
+      }
+    })
+  }
+}
 
 function attachHandlers() {
   // External link handler — uses figma.openExternal via sandbox message
