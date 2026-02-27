@@ -10,6 +10,8 @@ const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
 
 // Create the HTML wrapper if ui.js exists
 if (fs.existsSync(uiJsPath)) {
+  // Read ui.js and inline it into HTML (external scripts blocked in Figma sandbox)
+  const uiJsContent = fs.readFileSync(uiJsPath, 'utf8');
   const htmlContent = `<!DOCTYPE html>
 <html>
 <head>
@@ -31,7 +33,9 @@ if (fs.existsSync(uiJsPath)) {
     __FIGMA_COMMAND__ = '';
     __SHOW_UI_DATA__ = undefined;
   </script>
-  <script src="ui.js"></script>
+  <script>
+${uiJsContent}
+  </script>
   <script>
     // Suppress any errors from the handler dispatcher trying to run in UI-only context
     // The ui.js IIFE will attempt to call a handler, but we're UI-only
@@ -46,7 +50,7 @@ if (fs.existsSync(uiJsPath)) {
 `;
 
   fs.writeFileSync(uiHtmlPath, htmlContent, 'utf8');
-  console.log('Created build/ui.html wrapper');
+  console.log('Created build/ui.html wrapper with inlined ui.js');
 }
 
 // Update the manifest to point to ui.html instead of ui.js
