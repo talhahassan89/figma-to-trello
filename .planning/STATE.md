@@ -10,28 +10,28 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 1 of 2 (Foundation and Auth)
-Plan: 6 of 6 in current phase (01-04a COMPLETE, 01-03c COMPLETE, 01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
-Status: **PHASE NEARLY COMPLETE** — 01-04a complete; persistent header with status badges done
-Last activity: 2026-02-27 — 01-04a complete: persistent header with clickable Figma/Trello status badges
-Next: Execute 01-04b for final Phase 1 completion (status screen and logout)
+Plan: 6 of 6 in current phase (01-04b COMPLETE, 01-04a COMPLETE, 01-03c COMPLETE, 01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
+Status: **PHASE 1 COMPLETE** — All auth foundation work complete; ready for Phase 2
+Last activity: 2026-02-27 — 01-04b complete: status confirmation screen and logout dialog
+Next: Phase 2 — Feedback collection and Trello board integration
 
-Progress: [██████████░░] 83% (Header complete; status screen and logout remaining)
+Progress: [██████████████] 100% (Phase 1 foundation and auth complete)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5
-- Average duration: 42 min
-- Total execution time: 222 min
+- Total plans completed: 6
+- Average duration: 40 min
+- Total execution time: 240 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
-| 01-foundation-and-auth | 4 | 6 | 53 min |
+| 01-foundation-and-auth | 6 | 6 | 40 min |
 
 **Recent Trend:**
-- Last 5 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min)
+- Last 6 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min)
 - Trend: Fast and stable (focused single-responsibility plans, trending downward)
 
 *Updated after each plan completion*
@@ -42,6 +42,13 @@ Progress: [██████████░░] 83% (Header complete; status sc
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
+
+- **01-04b Completed Decisions (Phase 1 Final):**
+  - Logout button placed in header as subtle menu icon (⋯) to prevent accidental clicks
+  - Confirmation dialog required before logout to prevent credential loss
+  - Dialog dismissible via Cancel button or clicking overlay (standard UX pattern)
+  - StatusScreen shown immediately in AUTHENTICATED state (no additional transitions)
+  - Clean shutdown via figma.on('close') ensures no Figma artifacts after plugin close
 
 - **01-04a Completed Decisions:**
   - Header always visible in all states (auth form, authenticated, token invalid) for consistent UX
@@ -109,6 +116,6 @@ None yet.
 ## Session Continuity
 
 Last session: 2026-02-27
-Stopped at: Completed 01-03c-PLAN.md — auth state machine + two-section auth form with blur validation
+Stopped at: Completed 01-04b-PLAN.md — status confirmation screen and logout dialog (PHASE 1 COMPLETE)
 Resume file: None
-Next: 01-04a (status screen and logout — Plan 04 will replace AUTHENTICATED placeholder)
+Next: Phase 2 planning and execution (Feedback collection and Trello board integration)

@@ -35,7 +35,7 @@ Plans:
 - [x] 01-03b-PLAN.md — Trello API validation service with retry logic (COMPLETE)
 - [x] 01-03c-PLAN.md — AuthSetup form, useAuth state machine, App root component (COMPLETE)
 - [x] 01-04a-PLAN.md — Persistent status header with service badges (COMPLETE)
-- [ ] 01-04b-PLAN.md — StatusScreen, logout confirmation, plugin shutdown
+- [x] 01-04b-PLAN.md — StatusScreen, logout confirmation, plugin shutdown (COMPLETE)
 
 ### Phase 2: Comment-to-Card Workflow
 **Goal**: Designer can fetch comments from the current Figma page, select which ones become tasks, add context, and create Trello cards with full traceability
@@ -56,5 +56,5 @@ Phases execute in numeric order: 1 → 2
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
-| 1. Foundation and Auth | 6/6 | In Progress | Ongoing |
+| 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
 | 2. Comment-to-Card Workflow | 0/TBD | Awaiting Phase 1 | - |
