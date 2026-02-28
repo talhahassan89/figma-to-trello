@@ -20,13 +20,13 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **COMMENT-02**: User can view comment context (component name, author, timestamp)
 - [ ] **COMMENT-03**: User can multi-select which comments to convert to tasks
 - [ ] **COMMENT-04**: User can add optional notes/context to each comment before export
-- [ ] **COMMENT-05**: Plugin shows loading and error states during comment fetch
+- [x] **COMMENT-05**: Plugin shows loading and error states during comment fetch
 
 ### Task Creation & Export
 
-- [ ] **TASK-01**: User can select destination Trello board dynamically
-- [ ] **TASK-02**: User can select destination list (within selected board) dynamically
-- [ ] **TASK-03**: User can create Trello card with: comment text + user notes + Figma link + creation date + page name
+- [x] **TASK-01**: User can select destination Trello board dynamically
+- [x] **TASK-02**: User can select destination list (within selected board) dynamically
+- [x] **TASK-03**: User can create Trello card with: comment text + user notes + Figma link + creation date + page name
 - [ ] **TASK-04**: User receives success confirmation after task creation with link to Trello card
 - [ ] **TASK-05**: User receives clear error messages if task creation fails (with retry option)
 
@@ -93,10 +93,10 @@ Which phases cover which requirements. Updated during roadmap creation.
 | COMMENT-02 | Phase 2 | Complete (02-01) |
 | COMMENT-03 | Phase 2 | Pending |
 | COMMENT-04 | Phase 2 | Pending |
-| COMMENT-05 | Phase 2 | Pending |
-| TASK-01 | Phase 2 | Pending |
-| TASK-02 | Phase 2 | Pending |
-| TASK-03 | Phase 2 | Pending |
+| COMMENT-05 | Phase 2 | Complete |
+| TASK-01 | Phase 2 | Complete |
+| TASK-02 | Phase 2 | Complete |
+| TASK-03 | Phase 2 | Complete |
 | TASK-04 | Phase 2 | Pending |
 | TASK-05 | Phase 2 | Pending |
 | UX-03 | Phase 2 | Complete (02-01) |

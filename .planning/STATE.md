@@ -10,30 +10,30 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 2 of 2 (Comment-to-Card Workflow)
-Plan: 1 of N in current phase (02-01 COMPLETE)
-Status: **Phase 2 in progress** — Message bridge and sandbox handlers complete; ready for comment fetching UI
-Last activity: 2026-02-28 — 02-01 complete: typed message contracts and page-scoped comment filtering via parent-chain traversal
-Next: 02-02 — Comment fetching and display UI
+Plan: 2 of 5 in current phase (02-02 COMPLETE)
+Status: **Phase 2 in progress** — API service extensions complete; ready for comment display UI
+Last activity: 2026-02-28 — 02-02 complete: getComments, getBoards, getLists, createCard, buildCardDescription, buildFigmaDeeplink, buildCardName
+Next: 02-03 — Comment display UI
 
-Progress: [██████████████] Phase 1 100% complete | Phase 2 plan 1 complete
+Progress: [██████████████] Phase 1 100% complete | Phase 2 plans 1-2 complete (2/5)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 7
-- Average duration: 35 min
-- Total execution time: 242 min
+- Total plans completed: 8
+- Average duration: 33 min
+- Total execution time: 250 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
 | 01-foundation-and-auth | 6 | 6 | 40 min |
-| 02-comment-to-card-workflow | 1 | N | 2 min |
+| 02-comment-to-card-workflow | 2 | 5 | 5 min |
 
 **Recent Trend:**
-- Last 7 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min)
-- Trend: Fast and stable (focused single-responsibility plans, trending downward)
+- Last 8 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min), 02-02 (8 min)
+- Trend: Fast and stable (focused single-responsibility plans)
 
 *Updated after each plan completion*
 
@@ -93,6 +93,12 @@ Recent decisions affecting current work:
   - AbortController pattern for 10s timeout (broad sandbox compatibility)
   - Name fallback chain: data.name ?? data.email ?? "Unknown"
 
+- **02-02 Completed Decisions:**
+  - getComments 429 returns rateLimited: true immediately — no retry, user must wait
+  - GetCommentsResult uses type alias for discriminated union to allow TypeScript narrowing on ok: true | ok: false branches
+  - buildFigmaDeeplink uses /design/ URL format (not legacy /file/) for modern Figma URLs
+  - buildCardName uses Unicode U+2026 horizontal ellipsis for truncation, not three ASCII dots
+
 - **Earlier Phase Decisions:**
   - Start with one platform (Trello) — simplest API, validate before expanding
   - Page-scoped interaction only — avoids overwhelming the user
@@ -124,6 +130,6 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-28
-Stopped at: Completed 02-01-PLAN.md — message bridge types and sandbox handlers for page-scoped comment fetching
+Stopped at: Completed 02-02-PLAN.md — API service extensions with getComments, getBoards, getLists, createCard, buildCardDescription
 Resume file: None
-Next: 02-02 — Comment fetching and display UI
+Next: 02-03 — Comment display UI
