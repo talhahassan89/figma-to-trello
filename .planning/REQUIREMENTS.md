@@ -18,8 +18,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [x] **COMMENT-01**: User can fetch and view comments from current Figma page only
 - [x] **COMMENT-02**: User can view comment context (component name, author, timestamp)
-- [ ] **COMMENT-03**: User can multi-select which comments to convert to tasks
-- [ ] **COMMENT-04**: User can add optional notes/context to each comment before export
+- [x] **COMMENT-03**: User can multi-select which comments to convert to tasks
+- [x] **COMMENT-04**: User can add optional notes/context to each comment before export
 - [x] **COMMENT-05**: Plugin shows loading and error states during comment fetch
 
 ### Task Creation & Export
@@ -91,8 +91,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | UX-02 | Phase 1 | Pending |
 | COMMENT-01 | Phase 2 | Complete (02-01) |
 | COMMENT-02 | Phase 2 | Complete (02-01) |
-| COMMENT-03 | Phase 2 | Pending |
-| COMMENT-04 | Phase 2 | Pending |
+| COMMENT-03 | Phase 2 | Complete (02-03) |
+| COMMENT-04 | Phase 2 | Complete (02-03) |
 | COMMENT-05 | Phase 2 | Complete |
 | TASK-01 | Phase 2 | Complete |
 | TASK-02 | Phase 2 | Complete |
@@ -108,4 +108,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-28 after 02-01 completion (COMMENT-01, COMMENT-02, UX-03 marked complete)*
+*Last updated: 2026-02-28 after 02-03 completion (COMMENT-03, COMMENT-04 marked complete)*

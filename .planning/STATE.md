@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 2 of 2 (Comment-to-Card Workflow)
-Plan: 2 of 5 in current phase (02-02 COMPLETE)
-Status: **Phase 2 in progress** — API service extensions complete; ready for comment display UI
-Last activity: 2026-02-28 — 02-02 complete: getComments, getBoards, getLists, createCard, buildCardDescription, buildFigmaDeeplink, buildCardName
-Next: 02-03 — Comment display UI
+Plan: 3 of 5 in current phase (02-03 COMPLETE)
+Status: **Phase 2 in progress** — Comment display UI components complete; ready for ui.tsx integration
+Last activity: 2026-02-28 — 02-03 complete: BoardSelector, CommentItem, CommentList components
+Next: 02-04 — ui.tsx integration of workflow steps
 
-Progress: [██████████████] Phase 1 100% complete | Phase 2 plans 1-2 complete (2/5)
+Progress: [██████████████] Phase 1 100% complete | Phase 2 plans 1-3 complete (3/5)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 8
-- Average duration: 33 min
-- Total execution time: 250 min
+- Total plans completed: 9
+- Average duration: 31 min
+- Total execution time: 258 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
 | 01-foundation-and-auth | 6 | 6 | 40 min |
-| 02-comment-to-card-workflow | 2 | 5 | 5 min |
+| 02-comment-to-card-workflow | 3 | 5 | 7 min |
 
 **Recent Trend:**
-- Last 8 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min), 02-02 (8 min)
+- Last 9 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min), 02-02 (8 min), 02-03 (8 min)
 - Trend: Fast and stable (focused single-responsibility plans)
 
 *Updated after each plan completion*
@@ -93,6 +93,13 @@ Recent decisions affecting current work:
   - AbortController pattern for 10s timeout (broad sandbox compatibility)
   - Name fallback chain: data.name ?? data.email ?? "Unknown"
 
+- **02-03 Completed Decisions:**
+  - CommentList CSS wraps CommentItem CSS via getCommentItemCSS() call — ui.tsx only needs one import (getCommentListCSS)
+  - Note textarea is absent from DOM when unchecked (not display:none) — avoids stale DOM state on re-check
+  - formatRelativeTime exported for testability (not just internal helper)
+  - Skeleton loader uses 4 rows (action spec value, not 3 from requirements text)
+  - escapeAttr/escapeHtml are private per-file helpers — consistent with existing ui.tsx pattern
+
 - **02-02 Completed Decisions:**
   - getComments 429 returns rateLimited: true immediately — no retry, user must wait
   - GetCommentsResult uses type alias for discriminated union to allow TypeScript narrowing on ok: true | ok: false branches
@@ -130,6 +137,6 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-28
-Stopped at: Completed 02-02-PLAN.md — API service extensions with getComments, getBoards, getLists, createCard, buildCardDescription
+Stopped at: Completed 02-03-PLAN.md — BoardSelector, CommentItem, CommentList UI components
 Resume file: None
-Next: 02-03 — Comment display UI
+Next: 02-04 — ui.tsx integration of workflow steps
