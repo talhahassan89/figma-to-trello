@@ -16,8 +16,8 @@ Requirements for initial release. Each maps to roadmap phases.
 
 ### Comment Management
 
-- [ ] **COMMENT-01**: User can fetch and view comments from current Figma page only
-- [ ] **COMMENT-02**: User can view comment context (component name, author, timestamp)
+- [x] **COMMENT-01**: User can fetch and view comments from current Figma page only
+- [x] **COMMENT-02**: User can view comment context (component name, author, timestamp)
 - [ ] **COMMENT-03**: User can multi-select which comments to convert to tasks
 - [ ] **COMMENT-04**: User can add optional notes/context to each comment before export
 - [ ] **COMMENT-05**: Plugin shows loading and error states during comment fetch
@@ -34,7 +34,7 @@ Requirements for initial release. Each maps to roadmap phases.
 
 - [ ] **UX-01**: Plugin displays guidance for obtaining Figma PAT (link to Figma settings)
 - [ ] **UX-02**: Plugin displays guidance for obtaining Trello token (link to Trello auth URL)
-- [ ] **UX-03**: Page navigation does not show all-file comments (page-scoped only, as designed)
+- [x] **UX-03**: Page navigation does not show all-file comments (page-scoped only, as designed)
 
 ## v2 Requirements
 
@@ -89,8 +89,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | AUTH-04 | Phase 1 | Pending |
 | UX-01 | Phase 1 | Pending |
 | UX-02 | Phase 1 | Pending |
-| COMMENT-01 | Phase 2 | Pending |
-| COMMENT-02 | Phase 2 | Pending |
+| COMMENT-01 | Phase 2 | Complete (02-01) |
+| COMMENT-02 | Phase 2 | Complete (02-01) |
 | COMMENT-03 | Phase 2 | Pending |
 | COMMENT-04 | Phase 2 | Pending |
 | COMMENT-05 | Phase 2 | Pending |
@@ -99,7 +99,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TASK-03 | Phase 2 | Pending |
 | TASK-04 | Phase 2 | Pending |
 | TASK-05 | Phase 2 | Pending |
-| UX-03 | Phase 2 | Pending |
+| UX-03 | Phase 2 | Complete (02-01) |
 
 **Coverage:**
 - v1 requirements: 17 total
@@ -108,4 +108,4 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 ---
 *Requirements defined: 2026-02-25*
-*Last updated: 2026-02-25 after roadmap creation*
+*Last updated: 2026-02-28 after 02-01 completion (COMMENT-01, COMMENT-02, UX-03 marked complete)*

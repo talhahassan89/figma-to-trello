@@ -49,6 +49,9 @@ Plans:
   5. Designer sees a success confirmation with a link to each created card, or a clear error message with a retry option if creation fails — and loading/empty states are shown during all async operations
 **Plans**: TBD
 
+Plans:
+- [x] 02-01-PLAN.md — Message bridge types (FigmaComment, TrelloBoard) and sandbox handlers for page-scoped comment filtering, board selection persistence (COMPLETE)
+
 ## Progress
 
 **Execution Order:**
@@ -57,4 +60,4 @@ Phases execute in numeric order: 1 → 2
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
-| 2. Comment-to-Card Workflow | 0/TBD | Awaiting Phase 1 | - |
+| 2. Comment-to-Card Workflow | 1/TBD | In Progress | - |

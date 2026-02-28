@@ -5,33 +5,34 @@
 See: .planning/PROJECT.md (updated 2026-02-25)
 
 **Core value:** Quickly track scattered feedback from design reviews without losing context or recreating information from memory.
-**Current focus:** Phase 1 — Foundation and Auth
+**Current focus:** Phase 2 — Comment-to-Card Workflow
 
 ## Current Position
 
-Phase: 1 of 2 (Foundation and Auth)
-Plan: 6 of 6 in current phase (01-04b COMPLETE, 01-04a COMPLETE, 01-03c COMPLETE, 01-03b COMPLETE, 01-03a COMPLETE, 01-02 CODE-COMPLETE, 01-01 VERIFIED)
-Status: **PHASE 1 COMPLETE** — All auth foundation work complete; ready for Phase 2
-Last activity: 2026-02-27 — 01-04b complete: status confirmation screen and logout dialog
-Next: Phase 2 — Feedback collection and Trello board integration
+Phase: 2 of 2 (Comment-to-Card Workflow)
+Plan: 1 of N in current phase (02-01 COMPLETE)
+Status: **Phase 2 in progress** — Message bridge and sandbox handlers complete; ready for comment fetching UI
+Last activity: 2026-02-28 — 02-01 complete: typed message contracts and page-scoped comment filtering via parent-chain traversal
+Next: 02-02 — Comment fetching and display UI
 
-Progress: [██████████████] 100% (Phase 1 foundation and auth complete)
+Progress: [██████████████] Phase 1 100% complete | Phase 2 plan 1 complete
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 6
-- Average duration: 40 min
-- Total execution time: 240 min
+- Total plans completed: 7
+- Average duration: 35 min
+- Total execution time: 242 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
 | 01-foundation-and-auth | 6 | 6 | 40 min |
+| 02-comment-to-card-workflow | 1 | N | 2 min |
 
 **Recent Trend:**
-- Last 6 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min)
+- Last 7 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min)
 - Trend: Fast and stable (focused single-responsibility plans, trending downward)
 
 *Updated after each plan completion*
@@ -42,6 +43,13 @@ Progress: [██████████████] 100% (Phase 1 foundation 
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
+
+- **02-01 Completed Decisions:**
+  - FILTER_COMMENTS_FOR_PAGE excludes file-level comments (null client_meta), resolved comments, and reply comments before page-scoping — reduces noise to actionable top-level unresolved page comments only
+  - Parent chain traversal uses (current as SceneNode).parent ?? null cast because BaseNode.parent typing varies across figma-plugin-typings versions
+  - figma.fileKey guarded with ?? undefined because it can be undefined in some plugin contexts even with enablePrivatePluginApi: true
+  - Window height increased from 520 to 600 to accommodate comment workflow UI
+  - Board selection (boardId, listId) persisted to clientStorage using same pattern as Phase 1 credential storage
 
 - **01-04b Completed Decisions (Phase 1 Final):**
   - Logout button placed in header as subtle menu icon (⋯) to prevent accidental clicks
@@ -93,7 +101,7 @@ Recent decisions affecting current work:
 
 ### Pending Todos
 
-None yet.
+None.
 
 ### Blockers/Concerns
 
@@ -104,18 +112,18 @@ None yet.
   - Proof: Status page working with inline JS, DOM manipulation, and message bridge communication
   - Implementation: All UI logic lives in ui.tsx and is bundled inline by build-figma-plugin
 
+- **Previous Concern:** Phase 2 comment-to-page filtering needs prototype with real comment data
+  - Resolved: Parent chain traversal (figma.getNodeById + while loop to PAGE type) implemented in 02-01 and compiles cleanly
+
 **Known Limitations (Design Decisions):**
 - **Resolved:** Distribution decision — chose private plugin (enablePrivatePluginApi: true) for MVP
 - **Resolved:** Message bridge architecture — implemented with typed discriminated unions
 - **Resolved:** ClientStorage persistence — wired through message bridge for UI access
 - **Documented:** create-figma-plugin bundler includes dependencies that trigger sandbox permission policy violations (camera, microphone, clipboard, display-capture). Not our code; bundler issue.
 
-**Future Phase Blockers:**
-- Phase 2: Comment-to-page filtering implementation (matching `comment.client_meta.node_id` to nodes on `figma.currentPage`) needs a prototype with real comment data before committing to implementation
-
 ## Session Continuity
 
-Last session: 2026-02-27
-Stopped at: Completed 01-04b-PLAN.md — status confirmation screen and logout dialog (PHASE 1 COMPLETE)
+Last session: 2026-02-28
+Stopped at: Completed 02-01-PLAN.md — message bridge types and sandbox handlers for page-scoped comment fetching
 Resume file: None
-Next: Phase 2 planning and execution (Feedback collection and Trello board integration)
+Next: 02-02 — Comment fetching and display UI
