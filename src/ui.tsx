@@ -78,6 +78,10 @@ let creationProgress = { done: 0, total: 0 }
 let creationResults: CreationResult[] = []
 let creationError = ''
 
+// Staging variables: hold saved board/list from BOARD_SELECTION until boards have loaded
+let savedBoardId: string | null = null
+let savedListId: string | null = null
+
 function saveTokens(figmaPat: string, trelloApiKey: string, trelloToken: string) {
   sendToSandbox({ type: 'SAVE_TOKENS', figmaPat, trelloApiKey, trelloToken })
 }
@@ -382,6 +386,321 @@ function inputClass(state: FieldState): string {
 
 function allValid(): boolean {
   return figmaPatState === 'valid' && trelloKeyState === 'valid' && trelloTokenState === 'valid'
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 orchestration — board selection
+// ---------------------------------------------------------------------------
+
+async function initBoardSelectStep() {
+  workflowStep = 'board-select'
+  boardsLoading = true
+  boardsError = ''
+  boards = []
+  selectedBoardId = ''
+  selectedBoardShortLink = ''
+  lists = []
+  selectedListId = ''
+  // Reset staging vars so a fresh entry always starts clean
+  savedBoardId = null
+  savedListId = null
+  render()
+
+  // Request file context and saved board selection in parallel
+  sendToSandbox({ type: 'GET_FILE_CONTEXT' })
+  sendToSandbox({ type: 'GET_BOARD_SELECTION' })
+
+  // Fetch boards from Trello
+  if (!storedTokens) return
+  const result = await getBoards(storedTokens.trelloApiKey, storedTokens.trelloToken)
+  boardsLoading = false
+  if (result.ok) {
+    boards = result.boards
+    // Apply saved board/list if BOARD_SELECTION arrived while boards were loading
+    if (savedBoardId) {
+      const savedBoard = boards.find(b => b.id === savedBoardId)
+      if (savedBoard) {
+        await handleBoardChange(savedBoardId)
+        if (savedListId) handleListChange(savedListId)
+      }
+    }
+  } else {
+    boardsError = result.error
+  }
+  render()
+}
+
+async function handleBoardChange(boardId: string) {
+  selectedBoardId = boardId
+  const board = boards.find(b => b.id === boardId)
+  selectedBoardShortLink = board?.shortLink ?? ''
+  selectedListId = ''
+  listsLoading = true
+  listsError = ''
+  lists = []
+  render()
+
+  if (!storedTokens) return
+  const result = await getLists(storedTokens.trelloApiKey, storedTokens.trelloToken, boardId)
+  listsLoading = false
+  if (result.ok) {
+    lists = result.lists
+  } else {
+    listsError = result.error
+  }
+  render()
+}
+
+function handleListChange(listId: string) {
+  selectedListId = listId
+  render()
+}
+
+function handleContinueToComments() {
+  if (!selectedBoardId || !selectedListId) return
+  sendToSandbox({ type: 'SAVE_BOARD_SELECTION', boardId: selectedBoardId, listId: selectedListId })
+  initCommentSelectStep()
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 orchestration — comment loading
+// ---------------------------------------------------------------------------
+
+async function initCommentSelectStep() {
+  workflowStep = 'comment-select'
+  commentsLoading = true
+  commentsError = ''
+  comments = []
+  selectedCommentIds = new Set()
+  commentNotes = new Map()
+  authorFilter = ''
+  render()
+
+  if (!storedTokens || !fileKey) {
+    commentsError = "Couldn't load file context — try reloading the plugin."
+    commentsLoading = false
+    render()
+    return
+  }
+
+  const result = await getComments(fileKey, storedTokens.figmaPat)
+  if (!result.ok) {
+    commentsLoading = false
+    if (result.authFailed) {
+      // PAT expired mid-session — return to auth form
+      clearTokens()
+      return
+    }
+    commentsError = result.error
+    render()
+    return
+  }
+
+  // Send all raw comments to sandbox for page-scoping and node-name enrichment
+  sendToSandbox({ type: 'FILTER_COMMENTS_FOR_PAGE', comments: result.data.comments })
+  // commentsLoading stays true; resolved in PAGE_COMMENTS message handler
+}
+
+function handleToggleComment(id: string, selected: boolean) {
+  if (selected) {
+    selectedCommentIds.add(id)
+  } else {
+    selectedCommentIds.delete(id)
+    commentNotes.delete(id)   // Notes discarded on uncheck (per CONTEXT.md)
+  }
+  render()
+}
+
+function handleNoteChange(id: string, note: string) {
+  if (note) {
+    commentNotes.set(id, note)
+  } else {
+    commentNotes.delete(id)
+  }
+  // Do not re-render on every keystroke — textarea retains its own value
+  // Re-render only happens on step transitions
+}
+
+function handleAuthorFilterChange(value: string) {
+  authorFilter = value
+  render()
+}
+
+function handleSelectAll() {
+  // Select all comments currently visible after author filter
+  const visible = authorFilter.trim()
+    ? comments.filter(c => c.user.handle.toLowerCase().includes(authorFilter.trim().toLowerCase()))
+    : comments
+  visible.forEach(c => selectedCommentIds.add(c.id))
+  render()
+}
+
+function handleClearAll() {
+  selectedCommentIds = new Set()
+  commentNotes = new Map()
+  render()
+}
+
+function handleBackToBoards() {
+  workflowStep = 'board-select'
+  render()
+}
+
+// ---------------------------------------------------------------------------
+// Phase 2 orchestration — card creation
+// ---------------------------------------------------------------------------
+
+async function handleCreateCards() {
+  const selected = comments.filter(c => selectedCommentIds.has(c.id))
+  if (selected.length === 0 || !storedTokens) return
+
+  workflowStep = 'creating'
+  creationProgress = { done: 0, total: selected.length }
+  creationResults = []
+  creationError = ''
+  render()
+
+  for (let i = 0; i < selected.length; i++) {
+    const comment = selected[i]
+    const nodeId = comment.client_meta?.node_id
+    const deeplink = buildFigmaDeeplink(fileKey, nodeId)
+    const note = commentNotes.get(comment.id)
+
+    const desc = buildCardDescription({
+      commentMessage: comment.message,
+      notes: note,
+      pageName,
+      authorHandle: comment.user.handle,
+      createdAt: comment.created_at,
+      figmaDeeplink: deeplink,
+    })
+
+    const cardName = buildCardName(comment.message)
+
+    const result = await createCard(
+      storedTokens.trelloApiKey,
+      storedTokens.trelloToken,
+      selectedListId,
+      { name: cardName, desc }
+    )
+
+    if (result.ok) {
+      creationResults.push({
+        commentId: comment.id,
+        commentMessage: comment.message,
+        cardUrl: result.card.shortUrl,
+      })
+    } else {
+      creationResults.push({
+        commentId: comment.id,
+        commentMessage: comment.message,
+        error: result.error,
+      })
+    }
+
+    creationProgress.done = i + 1
+    render()  // Update progress bar after each card
+  }
+
+  const anySucceeded = creationResults.some(r => r.cardUrl)
+  const allFailed = !anySucceeded
+
+  if (allFailed) {
+    creationError = "Couldn't create cards — check your Trello connection and try again."
+    workflowStep = 'error'
+  } else {
+    workflowStep = 'success'
+  }
+  render()
+}
+
+async function handleRetryFailed() {
+  // Re-attempt only the failed results, preserving the succeeded ones
+  const failed = creationResults.filter(r => r.error)
+  const failedIds = new Set(failed.map(r => r.commentId))
+  const failedComments = comments.filter(c => failedIds.has(c.id))
+
+  if (failedComments.length === 0 || !storedTokens) return
+
+  workflowStep = 'creating'
+  creationProgress = { done: 0, total: failedComments.length }
+  // Keep succeeded results; reset only the failed ones
+  const succeededResults = creationResults.filter(r => r.cardUrl)
+  creationResults = succeededResults
+  render()
+
+  for (let i = 0; i < failedComments.length; i++) {
+    const comment = failedComments[i]
+    const nodeId = comment.client_meta?.node_id
+    const deeplink = buildFigmaDeeplink(fileKey, nodeId)
+    const note = commentNotes.get(comment.id)
+
+    const desc = buildCardDescription({
+      commentMessage: comment.message,
+      notes: note,
+      pageName,
+      authorHandle: comment.user.handle,
+      createdAt: comment.created_at,
+      figmaDeeplink: deeplink,
+    })
+
+    const cardName = buildCardName(comment.message)
+
+    const result = await createCard(
+      storedTokens.trelloApiKey,
+      storedTokens.trelloToken,
+      selectedListId,
+      { name: cardName, desc }
+    )
+
+    if (result.ok) {
+      creationResults.push({
+        commentId: comment.id,
+        commentMessage: comment.message,
+        cardUrl: result.card.shortUrl,
+      })
+    } else {
+      creationResults.push({
+        commentId: comment.id,
+        commentMessage: comment.message,
+        error: result.error,
+      })
+    }
+
+    creationProgress.done = i + 1
+    render()
+  }
+
+  const anySucceeded = creationResults.some(r => r.cardUrl)
+  workflowStep = anySucceeded ? 'success' : 'error'
+  if (!anySucceeded) {
+    creationError = "Couldn't create cards — check your Trello connection and try again."
+  }
+  render()
+}
+
+function handleCreateMore() {
+  // Reset selection state but keep same board/list and already-loaded comments
+  selectedCommentIds = new Set()
+  commentNotes = new Map()
+  creationResults = []
+  creationError = ''
+  authorFilter = ''
+  workflowStep = 'comment-select'
+  render()
+}
+
+function handleRetryComments() {
+  initCommentSelectStep()
+}
+
+function handleErrorRetry() {
+  handleCreateCards()
+}
+
+function handleErrorBack() {
+  workflowStep = 'comment-select'
+  render()
 }
 
 // ---------------------------------------------------------------------------
