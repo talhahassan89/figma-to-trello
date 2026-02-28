@@ -54,6 +54,7 @@ Plans:
 - [x] 02-02-PLAN.md — API service extensions: getComments, getBoards, getLists, createCard, buildCardDescription, buildFigmaDeeplink, buildCardName (COMPLETE)
 - [x] 02-03-PLAN.md — UI components: BoardSelector (cascading dropdowns), CommentItem (checkbox + note textarea), CommentList (skeleton loader, filter, select-all, create button) (COMPLETE)
 - [x] 02-04-PLAN.md — Feedback screen components: ProgressScreen (spinner + progress bar), SuccessScreen (full/partial/all-failed states, OPEN_URL routing), ErrorScreen (retry + back) (COMPLETE)
+- [ ] 02-05-PLAN.md — ui.tsx integration: Phase 2 workflow wired into AUTHENTICATED state, all orchestration functions, message handlers, workflowStep state machine (AUTO TASKS COMPLETE — AWAITING human-verify)
 
 ## Progress
 
@@ -63,4 +64,4 @@ Phases execute in numeric order: 1 → 2
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
-| 2. Comment-to-Card Workflow | 4/5 | In Progress | - |
+| 2. Comment-to-Card Workflow | 5/5 (pending verify) | Awaiting checkpoint | - |

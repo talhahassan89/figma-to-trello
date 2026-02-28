@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 2 of 2 (Comment-to-Card Workflow)
-Plan: 4 of 5 in current phase (02-04 COMPLETE)
-Status: **Phase 2 in progress** — Feedback screens complete; ready for ui.tsx card creation integration
-Last activity: 2026-02-28 — 02-04 complete: ProgressScreen, SuccessScreen, ErrorScreen components
-Next: 02-05 — ui.tsx integration of card creation workflow
+Plan: 5 of 5 in current phase (02-05 auto tasks complete — AWAITING human-verify checkpoint)
+Status: **Phase 2 checkpoint** — ui.tsx integration complete; awaiting end-to-end Figma Desktop verification
+Last activity: 2026-02-28 — 02-05 Tasks 1-3 complete: Phase 2 fully wired into ui.tsx
+Next: Human verification of full workflow in Figma Desktop (Task 4 checkpoint)
 
-Progress: [████████████████] Phase 1 100% complete | Phase 2 plans 1-4 complete (4/5)
+Progress: [████████████████████] Phase 1 100% complete | Phase 2 plans 1-5 auto tasks complete (5/5 pending verify)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 10
-- Average duration: 28 min
-- Total execution time: 260 min
+- Total plans completed: 11
+- Average duration: 25 min
+- Total execution time: 285 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
 | 01-foundation-and-auth | 6 | 6 | 40 min |
-| 02-comment-to-card-workflow | 4 | 5 | 5 min |
+| 02-comment-to-card-workflow | 5 | 5 | 10 min |
 
 **Recent Trend:**
-- Last 10 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min), 02-02 (8 min), 02-03 (8 min), 02-04 (2 min)
+- Last 10 plans: 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min), 02-02 (8 min), 02-03 (8 min), 02-04 (2 min), 02-05 (25 min)
 - Trend: Fast and stable (focused single-responsibility plans)
 
 *Updated after each plan completion*
@@ -43,6 +43,12 @@ Progress: [████████████████] Phase 1 100% comple
 
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
+
+- **02-05 Completed Decisions:**
+  - savedBoardId/savedListId declared as module-level variables (not inside window.onmessage) — initBoardSelectStep() at module scope needs to read/write them; message handler scope would not be accessible
+  - AUTHENTICATED render branch replaces StatusScreen with workflowStep switch; StatusScreen no longer rendered but getStatusScreenCSS() kept for CSS injection
+  - initBoardSelectStep() called on both STORED_TOKENS validation success and TOKENS_SAVED — both paths that enter AUTHENTICATED state must start the board-select workflow
+  - PAGE_COMMENTS sorts comments newest-first in the message handler (orchestration layer), not in CommentList (render layer) — sorting is a data concern, not a display concern
 
 - **02-01 Completed Decisions:**
   - FILTER_COMMENTS_FOR_PAGE excludes file-level comments (null client_meta), resolved comments, and reply comments before page-scoping — reduces noise to actionable top-level unresolved page comments only
@@ -144,6 +150,6 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-28
-Stopped at: Completed 02-04-PLAN.md — ProgressScreen, SuccessScreen, ErrorScreen feedback components
+Stopped at: 02-05-PLAN.md — Tasks 1-3 complete (auto); Task 4 checkpoint:human-verify pending
 Resume file: None
-Next: 02-05 — ui.tsx card creation workflow integration
+Next: Human verification of complete workflow in Figma Desktop (Task 4)
