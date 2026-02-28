@@ -729,9 +729,80 @@ function render() {
   })
 
   if (authState === 'AUTHENTICATED') {
-    const statusScreenHTML = renderStatusScreen({
+    // Re-render header for authenticated state with logout option
+    const authenticatedHeaderHTML = renderHeader({
+      figmaConnected: true,
+      trelloConnected: true,
+      onFigmaClick: () => handleBadgeClick('figma'),
+      onTrelloClick: () => handleBadgeClick('trello'),
       onLogout: showLogoutConfirmation,
     })
+
+    let workflowHTML = ''
+
+    switch (workflowStep) {
+      case 'board-select':
+        workflowHTML = renderBoardSelector({
+          boards,
+          lists,
+          selectedBoardId,
+          selectedListId,
+          boardsLoading,
+          boardsError,
+          listsLoading,
+          listsError,
+          onBoardChange: handleBoardChange,
+          onListChange: handleListChange,
+          onContinue: handleContinueToComments,
+          onRetryBoards: () => initBoardSelectStep(),
+        })
+        break
+
+      case 'comment-select':
+        workflowHTML = renderCommentList({
+          comments,
+          selectedCommentIds,
+          commentNotes,
+          authorFilter,
+          pageName,
+          loading: commentsLoading,
+          error: commentsError,
+          onAuthorFilterChange: handleAuthorFilterChange,
+          onToggleComment: handleToggleComment,
+          onNoteChange: handleNoteChange,
+          onSelectAll: handleSelectAll,
+          onClearAll: handleClearAll,
+          onCreateCards: () => handleCreateCards(),
+          onBack: handleBackToBoards,
+          onRetryLoad: handleRetryComments,
+        })
+        break
+
+      case 'creating':
+        workflowHTML = renderProgressScreen({
+          done: creationProgress.done,
+          total: creationProgress.total,
+        })
+        break
+
+      case 'success':
+        workflowHTML = renderSuccessScreen({
+          results: creationResults,
+          boardShortLink: selectedBoardShortLink,
+          onCreateMore: handleCreateMore,
+          onRetryFailed: () => handleRetryFailed(),
+          onOpenUrl: (url) => sendToSandbox({ type: 'OPEN_URL', url }),
+        })
+        break
+
+      case 'error':
+        workflowHTML = renderErrorScreen({
+          message: creationError,
+          onRetry: handleErrorRetry,
+          onBack: handleErrorBack,
+        })
+        break
+    }
 
     const logoutDialogHTML = showLogoutDialog
       ? `
@@ -750,29 +821,81 @@ function render() {
       `
       : ''
 
-    // Re-render header for authenticated state with logout option
-    const authenticatedHeaderHTML = renderHeader({
-      figmaConnected,
-      trelloConnected,
+    app.innerHTML = `
+      ${authenticatedHeaderHTML}
+      <div class="app-content">
+        ${workflowHTML}
+      </div>
+      ${logoutDialogHTML}
+    `
+
+    attachHeaderHandlers({
+      figmaConnected: true,
+      trelloConnected: true,
       onFigmaClick: () => handleBadgeClick('figma'),
       onTrelloClick: () => handleBadgeClick('trello'),
       onLogout: showLogoutConfirmation,
     })
 
-    app.innerHTML = `
-      ${authenticatedHeaderHTML}
-      <div class="app-content">
-        ${statusScreenHTML}
-      </div>
-      ${logoutDialogHTML}
-    `
-    attachHeaderHandlers({
-      figmaConnected,
-      trelloConnected,
-      onFigmaClick: () => handleBadgeClick('figma'),
-      onTrelloClick: () => handleBadgeClick('trello'),
-      onLogout: showLogoutConfirmation,
-    })
+    // Attach step-specific handlers
+    switch (workflowStep) {
+      case 'board-select':
+        attachBoardSelectorHandlers({
+          boards,
+          lists,
+          selectedBoardId,
+          selectedListId,
+          boardsLoading,
+          boardsError,
+          listsLoading,
+          listsError,
+          onBoardChange: handleBoardChange,
+          onListChange: handleListChange,
+          onContinue: handleContinueToComments,
+          onRetryBoards: () => initBoardSelectStep(),
+        })
+        break
+
+      case 'comment-select':
+        attachCommentListHandlers({
+          comments,
+          selectedCommentIds,
+          commentNotes,
+          authorFilter,
+          pageName,
+          loading: commentsLoading,
+          error: commentsError,
+          onAuthorFilterChange: handleAuthorFilterChange,
+          onToggleComment: handleToggleComment,
+          onNoteChange: handleNoteChange,
+          onSelectAll: handleSelectAll,
+          onClearAll: handleClearAll,
+          onCreateCards: () => handleCreateCards(),
+          onBack: handleBackToBoards,
+          onRetryLoad: handleRetryComments,
+        })
+        break
+
+      case 'success':
+        attachSuccessScreenHandlers({
+          results: creationResults,
+          boardShortLink: selectedBoardShortLink,
+          onCreateMore: handleCreateMore,
+          onRetryFailed: () => handleRetryFailed(),
+          onOpenUrl: (url) => sendToSandbox({ type: 'OPEN_URL', url }),
+        })
+        break
+
+      case 'error':
+        attachErrorScreenHandlers({
+          message: creationError,
+          onRetry: handleErrorRetry,
+          onBack: handleErrorBack,
+        })
+        break
+      // 'creating': no interactive elements, no handlers needed
+    }
+
     attachLogoutHandlers()
     return
   }
@@ -1014,6 +1137,7 @@ window.onmessage = async (event: MessageEvent) => {
 
       if (figmaResult.valid && trelloResult.valid) {
         setAuthState('AUTHENTICATED', tokens)
+        initBoardSelectStep()
       } else {
         const errorMsg = !figmaResult.valid
           ? `Figma: ${figmaResult.error}`
@@ -1040,6 +1164,7 @@ window.onmessage = async (event: MessageEvent) => {
       trelloApiKey: trelloKeyValue.trim(),
       trelloToken: trelloTokenValue.trim(),
     })
+    initBoardSelectStep()
   }
 
   if (msg.type === 'TOKENS_CLEARED') {
@@ -1048,6 +1173,53 @@ window.onmessage = async (event: MessageEvent) => {
     trelloTokenValue = ''; trelloTokenState = 'idle'; trelloTokenError = ''
     isSaving = false
     setAuthState('UNAUTHENTICATED')
+  }
+
+  // Phase 2: File context received from sandbox
+  if (msg.type === 'FILE_CONTEXT') {
+    fileKey = msg.fileKey ?? ''
+    pageId = msg.pageId
+    pageName = msg.pageName
+    // fileKey is used by initCommentSelectStep when user clicks Continue
+  }
+
+  // Phase 2: Page-scoped comments received from sandbox
+  if (msg.type === 'PAGE_COMMENTS') {
+    // Sort newest-first before storing
+    comments = [...msg.comments].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    )
+    pageName = msg.pageName
+    commentsLoading = false
+    render()
+  }
+
+  // Phase 2: Saved board/list selection loaded from sandbox clientStorage.
+  // BOARD_SELECTION may arrive before or after getBoards() resolves. Store the
+  // incoming IDs in staging variables; initBoardSelectStep applies them after
+  // boards load so pre-selection is never silently dropped.
+  if (msg.type === 'BOARD_SELECTION') {
+    if (msg.boardId) {
+      savedBoardId = msg.boardId
+    }
+    if (msg.listId) {
+      savedListId = msg.listId
+    }
+    // If boards are already loaded, apply immediately; otherwise initBoardSelectStep
+    // will pick them up after getBoards() resolves.
+    if (savedBoardId && boards.length > 0) {
+      const savedBoard = boards.find(b => b.id === savedBoardId)
+      if (savedBoard) {
+        handleBoardChange(savedBoardId).then(() => {
+          if (savedListId) handleListChange(savedListId)
+        })
+      }
+    }
+  }
+
+  // Phase 2: Board selection saved to clientStorage (acknowledgement — no action needed)
+  if (msg.type === 'BOARD_SELECTION_SAVED') {
+    // No UI update needed — this is a fire-and-forget confirmation
   }
 }
 
