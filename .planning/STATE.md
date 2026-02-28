@@ -10,29 +10,29 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 ## Current Position
 
 Phase: 2 of 2 (Comment-to-Card Workflow)
-Plan: 3 of 5 in current phase (02-03 COMPLETE)
-Status: **Phase 2 in progress** — Comment display UI components complete; ready for ui.tsx integration
-Last activity: 2026-02-28 — 02-03 complete: BoardSelector, CommentItem, CommentList components
-Next: 02-04 — ui.tsx integration of workflow steps
+Plan: 4 of 5 in current phase (02-04 COMPLETE)
+Status: **Phase 2 in progress** — Feedback screens complete; ready for ui.tsx card creation integration
+Last activity: 2026-02-28 — 02-04 complete: ProgressScreen, SuccessScreen, ErrorScreen components
+Next: 02-05 — ui.tsx integration of card creation workflow
 
-Progress: [██████████████] Phase 1 100% complete | Phase 2 plans 1-3 complete (3/5)
+Progress: [████████████████] Phase 1 100% complete | Phase 2 plans 1-4 complete (4/5)
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9
-- Average duration: 31 min
-- Total execution time: 258 min
+- Total plans completed: 10
+- Average duration: 28 min
+- Total execution time: 260 min
 
 **By Phase:**
 
 | Phase | Plans Complete | Total Plans | Avg Duration |
 |-------|---|---|---|
 | 01-foundation-and-auth | 6 | 6 | 40 min |
-| 02-comment-to-card-workflow | 3 | 5 | 7 min |
+| 02-comment-to-card-workflow | 4 | 5 | 5 min |
 
 **Recent Trend:**
-- Last 9 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min), 02-02 (8 min), 02-03 (8 min)
+- Last 10 plans: 01-02 (125 min), 01-03a (15 min), 01-03b (10 min), 01-03c (25 min), 01-04a (12 min), 01-04b (18 min), 02-01 (2 min), 02-02 (8 min), 02-03 (8 min), 02-04 (2 min)
 - Trend: Fast and stable (focused single-responsibility plans)
 
 *Updated after each plan completion*
@@ -93,6 +93,13 @@ Recent decisions affecting current work:
   - AbortController pattern for 10s timeout (broad sandbox compatibility)
   - Name fallback chain: data.name ?? data.email ?? "Unknown"
 
+- **02-04 Completed Decisions:**
+  - SuccessScreen three-case logic: full success (success icon + board link + card list), partial success (X of Y + board link + failed section + retry), all-failed (fail icon, no board link)
+  - Board link hidden in all-failed case — no meaningful "view board" action when zero cards were placed
+  - onOpenUrl callback routes all external links through OPEN_URL sandbox message (consistent with 01-03c pattern)
+  - escapeHtml applied to all user-generated content in feedback screens (comment messages, error messages) — XSS safety
+  - ProgressScreen has no attachHandlers export — no interactive elements on progress screen
+
 - **02-03 Completed Decisions:**
   - CommentList CSS wraps CommentItem CSS via getCommentItemCSS() call — ui.tsx only needs one import (getCommentListCSS)
   - Note textarea is absent from DOM when unchecked (not display:none) — avoids stale DOM state on re-check
@@ -137,6 +144,6 @@ None.
 ## Session Continuity
 
 Last session: 2026-02-28
-Stopped at: Completed 02-03-PLAN.md — BoardSelector, CommentItem, CommentList UI components
+Stopped at: Completed 02-04-PLAN.md — ProgressScreen, SuccessScreen, ErrorScreen feedback components
 Resume file: None
-Next: 02-04 — ui.tsx integration of workflow steps
+Next: 02-05 — ui.tsx card creation workflow integration

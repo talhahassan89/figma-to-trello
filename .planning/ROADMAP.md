@@ -53,6 +53,7 @@ Plans:
 - [x] 02-01-PLAN.md — Message bridge types (FigmaComment, TrelloBoard) and sandbox handlers for page-scoped comment filtering, board selection persistence (COMPLETE)
 - [x] 02-02-PLAN.md — API service extensions: getComments, getBoards, getLists, createCard, buildCardDescription, buildFigmaDeeplink, buildCardName (COMPLETE)
 - [x] 02-03-PLAN.md — UI components: BoardSelector (cascading dropdowns), CommentItem (checkbox + note textarea), CommentList (skeleton loader, filter, select-all, create button) (COMPLETE)
+- [x] 02-04-PLAN.md — Feedback screen components: ProgressScreen (spinner + progress bar), SuccessScreen (full/partial/all-failed states, OPEN_URL routing), ErrorScreen (retry + back) (COMPLETE)
 
 ## Progress
 
@@ -62,4 +63,4 @@ Phases execute in numeric order: 1 → 2
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
-| 2. Comment-to-Card Workflow | 3/5 | In Progress | - |
+| 2. Comment-to-Card Workflow | 4/5 | In Progress | - |
