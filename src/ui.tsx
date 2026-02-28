@@ -6,7 +6,17 @@ import type { UIMessage, SandboxMessage, AuthState } from './types/messages'
 import { validateFigmaPat } from './services/figmaApi'
 import { validateTrelloCredentials } from './services/trelloApi'
 import { renderHeader, getHeaderCSS, attachHeaderHandlers } from './components/Header'
-import { renderStatusScreen, getStatusScreenCSS } from './components/StatusScreen'
+import { getStatusScreenCSS } from './components/StatusScreen'
+import type { EnrichedComment } from './types/figma'
+import type { TrelloBoard, TrelloList } from './types/trello'
+import { getComments } from './services/figmaApi'
+import { getBoards, getLists, createCard, buildCardDescription, buildFigmaDeeplink, buildCardName } from './services/trelloApi'
+import { renderBoardSelector, getBoardSelectorCSS, attachBoardSelectorHandlers } from './components/BoardSelector'
+import { renderCommentList, getCommentListCSS, attachCommentListHandlers } from './components/CommentList'
+import { renderProgressScreen, getProgressScreenCSS } from './components/ProgressScreen'
+import { renderSuccessScreen, getSuccessScreenCSS, attachSuccessScreenHandlers } from './components/SuccessScreen'
+import type { CreationResult } from './components/SuccessScreen'
+import { renderErrorScreen, getErrorScreenCSS, attachErrorScreenHandlers } from './components/ErrorScreen'
 
 // ---------------------------------------------------------------------------
 // Message bridge helper
@@ -30,6 +40,43 @@ let authState: AuthState = 'LOADING'
 let storedTokens: StoredTokens | null = null
 let tokenInvalidError: string | undefined
 let showLogoutDialog = false
+
+// ---------------------------------------------------------------------------
+// Phase 2 workflow state
+// ---------------------------------------------------------------------------
+
+type WorkflowStep = 'board-select' | 'comment-select' | 'creating' | 'success' | 'error'
+
+let workflowStep: WorkflowStep = 'board-select'
+
+// Board/list selection
+let boards: TrelloBoard[] = []
+let boardsLoading = false
+let boardsError = ''
+let selectedBoardId = ''
+let selectedBoardShortLink = ''    // For success screen board URL
+let lists: TrelloList[] = []
+let listsLoading = false
+let listsError = ''
+let selectedListId = ''
+
+// File context (received from sandbox)
+let fileKey = ''
+let pageId = ''
+let pageName = ''
+
+// Comment loading
+let comments: EnrichedComment[] = []
+let commentsLoading = false
+let commentsError = ''
+let selectedCommentIds: Set<string> = new Set()
+let commentNotes: Map<string, string> = new Map()
+let authorFilter = ''
+
+// Card creation
+let creationProgress = { done: 0, total: 0 }
+let creationResults: CreationResult[] = []
+let creationError = ''
 
 function saveTokens(figmaPat: string, trelloApiKey: string, trelloToken: string) {
   sendToSandbox({ type: 'SAVE_TOKENS', figmaPat, trelloApiKey, trelloToken })
@@ -309,6 +356,11 @@ const CSS = `
 
   ${getHeaderCSS()}
   ${getStatusScreenCSS()}
+  ${getBoardSelectorCSS()}
+  ${getCommentListCSS()}
+  ${getProgressScreenCSS()}
+  ${getSuccessScreenCSS()}
+  ${getErrorScreenCSS()}
 `
 
 // ---------------------------------------------------------------------------
