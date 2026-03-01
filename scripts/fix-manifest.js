@@ -2,6 +2,7 @@ const fs = require('fs');
 const path = require('path');
 
 const manifestPath = path.join(__dirname, '../manifest.json');
+const mainJsPath = path.join(__dirname, '../build/main.js');
 const uiJsPath = path.join(__dirname, '../build/ui.js');
 const uiHtmlPath = path.join(__dirname, '../build/ui.html');
 
@@ -51,6 +52,23 @@ ${uiJsContent}
 
   fs.writeFileSync(uiHtmlPath, htmlContent, 'utf8');
   console.log('Created build/ui.html wrapper with inlined ui.js');
+
+  // Also inject the HTML into main.js as __html__ so code.ts can call figma.showUI(__html__, ...)
+  if (fs.existsSync(mainJsPath)) {
+    let mainJsContent = fs.readFileSync(mainJsPath, 'utf8');
+
+    // Escape the HTML for use in JavaScript string
+    const escapedHtml = htmlContent
+      .replace(/\\/g, '\\\\')
+      .replace(/`/g, '\\`')
+      .replace(/\$/g, '\\$');
+
+    // Inject __html__ variable at the beginning
+    const injectedMain = `var __html__=\`${escapedHtml}\`;` + mainJsContent;
+
+    fs.writeFileSync(mainJsPath, injectedMain, 'utf8');
+    console.log('Injected __html__ into build/main.js');
+  }
 }
 
 // Update the manifest to point to ui.html instead of ui.js
