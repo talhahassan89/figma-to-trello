@@ -1,7 +1,7 @@
 import type { UIMessage, SandboxMessage } from './types/messages'
 
 export default async function () {
-  figma.showUI(__html__, { width: 360, height: 600, themeColors: true })
+  figma.showUI('build/ui.html', { width: 360, height: 600, themeColors: true })
 
   // On plugin open: read all stored tokens and send to UI
   const figmaPat = await figma.clientStorage.getAsync('figma-pat') as string | undefined

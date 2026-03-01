@@ -27,8 +27,8 @@ Requirements for initial release. Each maps to roadmap phases.
 - [x] **TASK-01**: User can select destination Trello board dynamically
 - [x] **TASK-02**: User can select destination list (within selected board) dynamically
 - [x] **TASK-03**: User can create Trello card with: comment text + user notes + Figma link + creation date + page name
-- [ ] **TASK-04**: User receives success confirmation after task creation with link to Trello card
-- [ ] **TASK-05**: User receives clear error messages if task creation fails (with retry option)
+- [x] **TASK-04**: User receives success confirmation after task creation with link to Trello card
+- [x] **TASK-05**: User receives clear error messages if task creation fails (with retry option)
 
 ### User Experience
 
@@ -97,8 +97,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 | TASK-01 | Phase 2 | Complete |
 | TASK-02 | Phase 2 | Complete |
 | TASK-03 | Phase 2 | Complete |
-| TASK-04 | Phase 2 | Pending |
-| TASK-05 | Phase 2 | Pending |
+| TASK-04 | Phase 2 | Complete |
+| TASK-05 | Phase 2 | Complete |
 | UX-03 | Phase 2 | Complete (02-01) |
 
 **Coverage:**
