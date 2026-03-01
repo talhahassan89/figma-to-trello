@@ -57,14 +57,11 @@ ${uiJsContent}
   if (fs.existsSync(mainJsPath)) {
     let mainJsContent = fs.readFileSync(mainJsPath, 'utf8');
 
-    // Escape the HTML for use in JavaScript string
-    const escapedHtml = htmlContent
-      .replace(/\\/g, '\\\\')
-      .replace(/`/g, '\\`')
-      .replace(/\$/g, '\\$');
+    // Convert HTML to a properly escaped JSON string
+    const htmlJsonString = JSON.stringify(htmlContent);
 
     // Inject __html__ variable at the beginning
-    const injectedMain = `var __html__=\`${escapedHtml}\`;` + mainJsContent;
+    const injectedMain = `var __html__=${htmlJsonString};` + mainJsContent;
 
     fs.writeFileSync(mainJsPath, injectedMain, 'utf8');
     console.log('Injected __html__ into build/main.js');
