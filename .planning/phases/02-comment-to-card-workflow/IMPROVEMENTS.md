@@ -23,9 +23,19 @@ Identified during testing. Address before Phase 2 completion or defer to Phase 3
 **Effort:** Low (1-line change)
 **Priority:** Medium (polish)
 
+### 3. Comment Fetch Error Doesn't Mention Figma PAT
+**Impact:** Medium - confuses user on how to fix
+**Symptom:** When Figma PAT is revoked and plugin tries to fetch comments again, no error message tells user to check their Figma credentials
+**Current behavior:** Generic error or silent failure when getComments() call fails with 401/403
+**Better behavior:** Show specific error message like "Couldn't fetch comments — please check your Figma PAT and update your credentials"
+**Location:** `initCommentSelectStep()` in ui.tsx, comment fetch error handler
+**Reason:** User needs to know which service's credentials to fix (Figma vs Trello)
+**Effort:** Low (add error message with credential-specific guidance)
+**Priority:** High (directly impacts error recovery)
+
 ## Testing Coverage
 
-### 3. Missing Test: Page Switch During Workflow
+### 4. Missing Test: Page Switch During Workflow
 **Gap:** No test for switching pages and verifying comments update
 **Should test:**
 - Load comments for Page A
@@ -40,6 +50,7 @@ Identified during testing. Address before Phase 2 completion or defer to Phase 3
 | Item | Priority | Effort | Status |
 |------|----------|--------|--------|
 | Comments don't update on page switch | High | Low | Pending |
-| Error message too generic | Medium | Low | Pending |
+| Card creation error message too generic | Medium | Low | Pending |
+| Comment fetch error doesn't mention Figma PAT | High | Low | Pending |
 | Page switch test coverage | High | Low | Pending |
 
