@@ -72,6 +72,7 @@ let commentsError = ''
 let selectedCommentIds: Set<string> = new Set()
 let commentNotes: Map<string, string> = new Map()
 let authorFilter = ''
+let isEditingFilter = false
 
 // Card creation
 let creationProgress = { done: 0, total: 0 }
@@ -523,6 +524,7 @@ function handleNoteChange(id: string, note: string) {
 
 function handleAuthorFilterChange(value: string) {
   authorFilter = value
+  isEditingFilter = true
   render()
 }
 
@@ -874,6 +876,15 @@ function render() {
           onBack: handleBackToBoards,
           onRetryLoad: handleRetryComments,
         })
+        // Restore focus to filter input if user is actively editing it
+        if (isEditingFilter) {
+          const filterInput = document.getElementById('cl-author-filter') as HTMLInputElement | null
+          if (filterInput) {
+            filterInput.focus()
+            filterInput.setSelectionRange(filterInput.value.length, filterInput.value.length)
+          }
+          isEditingFilter = false
+        }
         break
 
       case 'success':

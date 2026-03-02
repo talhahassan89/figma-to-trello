@@ -61,34 +61,34 @@ export default async function () {
 
     // Phase 2: Filter comment list to current page via node parent chain traversal
     if (msg.type === 'FILTER_COMMENTS_FOR_PAGE') {
-      const enriched = msg.comments
-        .filter(comment => {
-          // Exclude file-level comments (no node anchor) — cannot be page-scoped
-          if (!comment.client_meta?.node_id) return false
-          // Exclude resolved comments — already actioned
-          if (comment.resolved_at !== null) return false
-          // Exclude reply comments — only top-level comments are actionable
-          if (comment.parent_id !== '') return false
+      // Filter and enrich comments (must use async API with documentAccess: dynamic-page)
+      const enriched: typeof msg.comments = []
 
-          const node = figma.getNodeById(comment.client_meta.node_id)
-          if (!node) return false
+      for (const comment of msg.comments) {
+        // Exclude file-level comments (no node anchor) — cannot be page-scoped
+        if (!comment.client_meta?.node_id) continue
+        // Exclude resolved comments — already actioned
+        if (comment.resolved_at !== null) continue
+        // Exclude reply comments — only top-level comments are actionable
+        if (comment.parent_id !== '') continue
 
-          // Walk up the parent chain to find the PAGE ancestor
-          let current: BaseNode | null = node
-          while (current && current.type !== 'PAGE') {
-            current = (current as SceneNode).parent ?? null
-          }
-          return current?.id === figma.currentPage.id
-        })
-        .map(comment => {
+        const node = await figma.getNodeByIdAsync(comment.client_meta.node_id)
+        if (!node) continue
+
+        // Walk up the parent chain to find the PAGE ancestor
+        let current: BaseNode | null = node
+        while (current && current.type !== 'PAGE') {
+          current = (current as SceneNode).parent ?? null
+        }
+
+        if (current?.id === figma.currentPage.id) {
           // Resolve node name for display (e.g. "Login Screen")
-          const nodeId = comment.client_meta?.node_id
-          const node = nodeId ? figma.getNodeById(nodeId) : null
-          return {
+          enriched.push({
             ...comment,
-            nodeName: node?.name ?? undefined,
-          }
-        })
+            nodeName: node.name,
+          })
+        }
+      }
 
       const reply: SandboxMessage = {
         type: 'PAGE_COMMENTS',
