@@ -13,7 +13,7 @@ Two phases deliver the full v1 workflow. Phase 1 establishes the architectural s
 Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation and Auth** - Scaffold the two-thread architecture, register the plugin, implement credential storage and auth UI with onboarding guidance
-- [ ] **Phase 2: Comment-to-Card Workflow** - Fetch page-scoped comments, multi-select for export, create Trello cards with full context including board/list selection
+- [x] **Phase 2: Comment-to-Card Workflow** - Fetch page-scoped comments, multi-select for export, create Trello cards with full context including board/list selection
 
 ## Phase Details
 
@@ -64,4 +64,25 @@ Phases execute in numeric order: 1 → 2
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
-| 2. Comment-to-Card Workflow | 5/5 (pending verify) | Awaiting checkpoint | - |
+| 2. Comment-to-Card Workflow | 5/5 | Complete | 2026-03-02 |
+
+## v1 Release Status
+
+✅ **All phases complete. v1 is ready for release.**
+
+Deliverables:
+- ✅ Plugin registration and build pipeline
+- ✅ Secure credential management (Figma PAT + Trello key/token)
+- ✅ Status badges showing connected services
+- ✅ Page-scoped comment fetching from Figma API
+- ✅ Multi-select comment UI with notes
+- ✅ Dynamic board/list selection from Trello
+- ✅ Sequential card creation with full context
+- ✅ Success/error states with retry handling
+- ✅ Plugin persistence across reopen
+- ✅ Token expiration handling
+
+Known refinements for v1.1:
+- Comments don't update when page switches
+- Error messages could mention credentials specifically
+- See Phase 2 IMPROVEMENTS.md for details
