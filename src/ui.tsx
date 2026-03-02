@@ -488,7 +488,9 @@ async function initCommentSelectStep() {
   if (!result.ok) {
     commentsLoading = false
     if (result.authFailed) {
-      // PAT expired mid-session — return to auth form
+      // Figma PAT expired or invalid — show error and return to auth
+      commentsError = "Couldn't fetch comments — your Figma PAT may have expired. Please check your Figma PAT and update your credentials."
+      render()
       clearTokens()
       return
     }
@@ -608,7 +610,7 @@ async function handleCreateCards() {
   const allFailed = !anySucceeded
 
   if (allFailed) {
-    creationError = "Couldn't create cards — check your Trello connection and try again."
+    creationError = "Couldn't create cards — please check your Trello API Key and Token and try again."
     workflowStep = 'error'
   } else {
     workflowStep = 'success'
@@ -676,7 +678,7 @@ async function handleRetryFailed() {
   const anySucceeded = creationResults.some(r => r.cardUrl)
   workflowStep = anySucceeded ? 'success' : 'error'
   if (!anySucceeded) {
-    creationError = "Couldn't create cards — check your Trello connection and try again."
+    creationError = "Couldn't create cards — please check your Trello API Key and Token and try again."
   }
   render()
 }
