@@ -115,5 +115,16 @@ export default async function () {
     }
   }
 
+  // Listen for page changes and notify UI to re-fetch comments
+  figma.on('currentpagechange', () => {
+    console.log('Page changed:', figma.currentPage.name)
+    const reply: SandboxMessage = {
+      type: 'PAGE_CHANGED',
+      pageId: figma.currentPage.id,
+      pageName: figma.currentPage.name,
+    }
+    figma.ui.postMessage(reply)
+  })
+
   figma.on('close', () => figma.closePlugin())
 }

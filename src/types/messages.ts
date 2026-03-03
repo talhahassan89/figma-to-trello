@@ -26,5 +26,6 @@ export type SandboxMessage =
   | { type: 'PAGE_COMMENTS'; comments: EnrichedComment[]; pageName: string }
   | { type: 'BOARD_SELECTION'; boardId: string | undefined; listId: string | undefined }
   | { type: 'BOARD_SELECTION_SAVED' }
+  | { type: 'PAGE_CHANGED'; pageId: string; pageName: string }
 
 export type AuthState = 'LOADING' | 'UNAUTHENTICATED' | 'AUTHENTICATED' | 'TOKEN_INVALID'

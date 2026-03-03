@@ -70,7 +70,14 @@ export function renderCommentList(props: CommentListProps): string {
     return `
       <div class="comment-list">
         <div class="cl-toolbar">
-          <div class="cl-page-name">${escapeHtml(pageName)}</div>
+          <div class="cl-page-header">
+            <span class="cl-page-label">Page:</span>
+            <span class="cl-page-name">${escapeHtml(pageName)}</span>
+          </div>
+          <div class="cl-toolbar-actions">
+            <a class="cl-refresh" id="cl-refresh" href="#" title="Refresh comments">↻</a>
+            <a class="cl-back" id="cl-back" href="#">Back</a>
+          </div>
         </div>
         <div class="cl-empty-state">
           <p class="cl-empty-icon">&#x1F4AC;</p>
@@ -104,8 +111,14 @@ export function renderCommentList(props: CommentListProps): string {
   return `
     <div class="comment-list">
       <div class="cl-toolbar">
-        <div class="cl-page-name">${escapeHtml(pageName)}</div>
-        <a class="cl-back" id="cl-back" href="#">Back</a>
+        <div class="cl-page-header">
+          <span class="cl-page-label">Page:</span>
+          <span class="cl-page-name">${escapeHtml(pageName)}</span>
+        </div>
+        <div class="cl-toolbar-actions">
+          <a class="cl-refresh" id="cl-refresh" href="#" title="Refresh comments">↻</a>
+          <a class="cl-back" id="cl-back" href="#">Back</a>
+        </div>
       </div>
 
       <div class="cl-controls">
@@ -166,11 +179,38 @@ export function getCommentListCSS(): string {
       border-bottom: 1px solid var(--figma-color-border, #ebebeb);
     }
 
+    .cl-page-header {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cl-page-label {
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--figma-color-text-secondary, #888);
+    }
+
     .cl-page-name {
       font-size: 12px;
       font-weight: 600;
       color: var(--figma-color-text, #333);
     }
+
+    .cl-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .cl-refresh {
+      font-size: 14px;
+      color: #18a0fb;
+      text-decoration: none;
+      cursor: pointer;
+      opacity: 0.8;
+    }
+    .cl-refresh:hover { opacity: 1; }
 
     .cl-back {
       font-size: 11px;
@@ -342,6 +382,11 @@ export function getCommentListCSS(): string {
 }
 
 export function attachCommentListHandlers(props: CommentListProps): void {
+  const refreshBtn = document.getElementById('cl-refresh')
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', e => { e.preventDefault(); props.onRetryLoad() })
+  }
+
   const backLink = document.getElementById('cl-back')
   if (backLink) {
     backLink.addEventListener('click', e => { e.preventDefault(); props.onBack() })

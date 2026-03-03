@@ -488,13 +488,11 @@ async function initCommentSelectStep() {
   if (!result.ok) {
     commentsLoading = false
     if (result.authFailed) {
-      // Figma PAT expired or invalid — show error and return to auth
-      commentsError = "Couldn't fetch comments — your Figma PAT may have expired. Please check your Figma PAT and update your credentials."
-      render()
-      clearTokens()
-      return
+      // Figma PAT expired or invalid — show error in comment list with refresh button
+      commentsError = "Couldn't fetch comments — your Figma PAT may have expired. Please update your credentials and try refreshing."
+    } else {
+      commentsError = result.error
     }
-    commentsError = result.error
     render()
     return
   }
@@ -1233,6 +1231,18 @@ window.onmessage = async (event: MessageEvent) => {
   // Phase 2: Board selection saved to clientStorage (acknowledgement — no action needed)
   if (msg.type === 'BOARD_SELECTION_SAVED') {
     // No UI update needed — this is a fire-and-forget confirmation
+  }
+
+  // Phase 2: User switched pages in Figma — auto-refresh comments for new page
+  if (msg.type === 'PAGE_CHANGED') {
+    console.log('PAGE_CHANGED received:', msg.pageName, 'workflowStep:', workflowStep)
+    pageId = msg.pageId
+    pageName = msg.pageName
+    // Only auto-refresh if we're currently viewing the comment list
+    if (workflowStep === 'comment-select') {
+      console.log('Auto-refreshing comments...')
+      handleRetryComments()
+    }
   }
 }
 
