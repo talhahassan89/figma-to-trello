@@ -220,7 +220,7 @@ export function getCommentListCSS(): string {
     .cl-back:hover { text-decoration: underline; }
 
     .cl-controls {
-      padding: 8px 16px;
+      padding: 8px 16px 8px 0;
       border-bottom: 1px solid var(--figma-color-border, #ebebeb);
     }
 
@@ -301,7 +301,7 @@ export function getCommentListCSS(): string {
 
     .cl-create-btn:disabled {
       background: var(--figma-color-bg-disabled, #e0e0e0);
-      color: var(--figma-color-text-disabled, #999);
+      color: #333;
       cursor: not-allowed;
     }
 

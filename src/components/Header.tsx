@@ -68,8 +68,8 @@ export function getHeaderCSS(): string {
       display: flex;
       gap: 8px;
       flex: 1;
-      flex-wrap: wrap;
-      justify-content: flex-end;
+      flex-wrap: nowrap;
+      justify-content: center;
     }
 
     .badge {
