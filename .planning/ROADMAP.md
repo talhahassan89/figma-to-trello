@@ -14,6 +14,7 @@ Decimal phases appear between their surrounding integers in numeric order.
 
 - [x] **Phase 1: Foundation and Auth** - Scaffold the two-thread architecture, register the plugin, implement credential storage and auth UI with onboarding guidance
 - [x] **Phase 2: Comment-to-Card Workflow** - Fetch page-scoped comments, multi-select for export, create Trello cards with full context including board/list selection
+- [ ] **Phase 3: Production Release Checklist** - Validate extension through comprehensive E2E testing, prepare documentation, and establish release strategy
 
 ## Phase Details
 
@@ -47,42 +48,77 @@ Plans:
   3. Designer can choose which Trello board and list the cards land in, with both populated dynamically from their actual Trello account
   4. Designer can create Trello cards for all selected comments in one action, with each card containing: comment text, any added notes, a direct Figma link, creation date, and page name
   5. Designer sees a success confirmation with a link to each created card, or a clear error message with a retry option if creation fails — and loading/empty states are shown during all async operations
-**Plans**: TBD
+**Plans**: 5 plans
 
 Plans:
 - [x] 02-01-PLAN.md — Message bridge types (FigmaComment, TrelloBoard) and sandbox handlers for page-scoped comment filtering, board selection persistence (COMPLETE)
 - [x] 02-02-PLAN.md — API service extensions: getComments, getBoards, getLists, createCard, buildCardDescription, buildFigmaDeeplink, buildCardName (COMPLETE)
 - [x] 02-03-PLAN.md — UI components: BoardSelector (cascading dropdowns), CommentItem (checkbox + note textarea), CommentList (skeleton loader, filter, select-all, create button) (COMPLETE)
 - [x] 02-04-PLAN.md — Feedback screen components: ProgressScreen (spinner + progress bar), SuccessScreen (full/partial/all-failed states, OPEN_URL routing), ErrorScreen (retry + back) (COMPLETE)
-- [ ] 02-05-PLAN.md — ui.tsx integration: Phase 2 workflow wired into AUTHENTICATED state, all orchestration functions, message handlers, workflowStep state machine (AUTO TASKS COMPLETE — AWAITING human-verify)
+- [x] 02-05-PLAN.md — ui.tsx integration: Phase 2 workflow wired into AUTHENTICATED state, all orchestration functions, message handlers, workflowStep state machine (COMPLETE)
 
 ## Progress
 
 **Execution Order:**
-Phases execute in numeric order: 1 → 2
+Phases execute in numeric order: 1 → 2 → 3
 
 | Phase | Plans Complete | Status | Completed |
 |-------|----------------|--------|-----------|
 | 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
 | 2. Comment-to-Card Workflow | 5/5 | Complete | 2026-03-02 |
+| 3. Production Release Checklist | 0/6 | Planned | TBD |
 
 ## v1 Release Status
 
-✅ **All phases complete. v1 is ready for release.**
+Phase 1 and 2 complete. Phase 3 in planning for production validation and release.
 
-Deliverables:
-- ✅ Plugin registration and build pipeline
-- ✅ Secure credential management (Figma PAT + Trello key/token)
-- ✅ Status badges showing connected services
-- ✅ Page-scoped comment fetching from Figma API
-- ✅ Multi-select comment UI with notes
-- ✅ Dynamic board/list selection from Trello
-- ✅ Sequential card creation with full context
-- ✅ Success/error states with retry handling
-- ✅ Plugin persistence across reopen
-- ✅ Token expiration handling
+### Phase 3: Production Release Checklist
 
-Known refinements for v1.1:
-- Comments don't update when page switches
-- Error messages could mention credentials specifically
-- See Phase 2 IMPROVEMENTS.md for details
+**Goal**: Validate the Figma to Trello extension is production-ready through comprehensive testing, prepare documentation, and establish a release strategy. This ensures the extension works reliably for end users and provides clear setup/troubleshooting guidance.
+
+**Depends on**: Phase 2
+
+**Requirements**: All Phase 1 & 2 requirements must pass verification (AUTH-01 through UX-03)
+
+**Success Criteria** (what must be TRUE):
+  1. All 17 v1 requirements verified working end-to-end in Figma Desktop with real credentials
+  2. All three known gaps from IMPROVEMENTS.md fixed and verified
+  3. Manual E2E test matrix (49 scenarios across 6 test suites) all passing
+  4. README with clear installation instructions (manifest import for non-developers) and troubleshooting guide
+  5. Release notes documenting v1.0.0 scope and known limitations
+  6. Plugin built and packaged for distribution as private plugin
+  7. Git tagged with v1.0.0 release
+
+**Plans**: 6 plans
+
+Plans:
+- [ ] 03-01-PLAN.md — Fix page-change refresh (comments update when switching pages)
+- [ ] 03-02-PLAN.md — Improve error messages (Trello credentials, Figma PAT clarity)
+- [ ] 03-03-PLAN.md — Build with fixes and verify plugin loads in Figma Desktop
+- [ ] 03-04-PLAN.md — Execute comprehensive manual E2E test matrix (49 scenarios)
+- [ ] 03-05-PLAN.md — Create README.md and RELEASE-NOTES.md documentation
+- [ ] 03-06-PLAN.md — Package release, tag v1.0.0, prepare for distribution
+
+---
+
+## Wave Structure
+
+Phases are executed as sequential waves for optimal parallelization:
+
+**Phase 3 Wave Structure:**
+- Wave 1 (Parallel): 03-01, 03-02 — Fix page-change and error messages
+- Wave 2: 03-03 — Build and verify in Figma Desktop
+- Wave 3: 03-04 — Manual E2E test matrix (requires human)
+- Wave 4: 03-05 — Documentation (README, release notes)
+- Wave 5: 03-06 — Package, tag, distribution prep
+
+---
+
+## Known Refinements for v1.1
+
+Based on IMPROVEMENTS.md and feedback from Phase 3 testing:
+- Multi-platform support (Asana, MeisterTask, Monday)
+- Export history and duplicate prevention
+- Community plugin publication (migrate from private distribution)
+- Advanced filtering and bulk operations
+
