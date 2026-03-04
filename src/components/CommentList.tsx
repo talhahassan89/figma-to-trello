@@ -175,7 +175,7 @@ export function getCommentListCSS(): string {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 16px 8px;
+      padding: 10px 0 8px;
       border-bottom: 1px solid var(--figma-color-border, #ebebeb);
     }
 
@@ -220,7 +220,7 @@ export function getCommentListCSS(): string {
     .cl-back:hover { text-decoration: underline; }
 
     .cl-controls {
-      padding: 8px 16px 8px 0;
+      padding: 8px 0;
       border-bottom: 1px solid var(--figma-color-border, #ebebeb);
     }
 
@@ -266,7 +266,7 @@ export function getCommentListCSS(): string {
     .cl-items {
       flex: 1;
       overflow-y: auto;
-      padding: 4px 16px;
+      padding: 4px 0;
     }
 
     .cl-filter-empty {
@@ -277,7 +277,7 @@ export function getCommentListCSS(): string {
     }
 
     .cl-footer {
-      padding: 12px 16px;
+      padding: 12px 0;
       border-top: 1px solid var(--figma-color-border, #ebebeb);
     }
 
@@ -306,7 +306,7 @@ export function getCommentListCSS(): string {
     }
 
     /* Skeleton loader */
-    .cl-skeleton { padding: 4px 16px; }
+    .cl-skeleton { padding: 4px 0; }
 
     .cl-skeleton-row {
       padding: 12px 0;
@@ -332,7 +332,7 @@ export function getCommentListCSS(): string {
 
     /* Error state */
     .cl-error-state {
-      padding: 24px 16px;
+      padding: 24px 0;
       text-align: center;
     }
 
@@ -357,7 +357,7 @@ export function getCommentListCSS(): string {
 
     /* Empty state */
     .cl-empty-state {
-      padding: 32px 16px;
+      padding: 32px 0;
       text-align: center;
     }
 

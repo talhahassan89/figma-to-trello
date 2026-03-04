@@ -96,8 +96,8 @@ export function getCommentItemCSS(): string {
 
     .comment-item.ci-selected {
       background: var(--figma-color-bg-selected, #f0f7ff);
-      margin: 0 -16px;
-      padding: 10px 16px;
+      margin: 0;
+      padding: 10px 0;
       border-radius: 4px;
     }
 

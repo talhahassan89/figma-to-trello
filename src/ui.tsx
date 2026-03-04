@@ -39,7 +39,7 @@ interface StoredTokens {
 let authState: AuthState = 'LOADING'
 let storedTokens: StoredTokens | null = null
 let tokenInvalidError: string | undefined
-let showLogoutDialog = false
+let disconnectConfirmService: 'figma' | 'trello' | null = null
 
 // ---------------------------------------------------------------------------
 // Phase 2 workflow state
@@ -92,26 +92,20 @@ function clearTokens() {
 }
 
 function handleBadgeClick(service: 'figma' | 'trello') {
-  // When a status badge is clicked, trigger re-authentication
-  // This clears stored tokens and shows the auth form to let user re-enter credentials
-  clearTokens()
-}
-
-function showLogoutConfirmation() {
-  // Show the logout confirmation dialog
-  showLogoutDialog = true
+  // When a badge is clicked, show confirmation dialog
+  disconnectConfirmService = service
   render()
 }
 
-function confirmLogout() {
-  // User confirmed logout — clear tokens and show auth form
-  showLogoutDialog = false
+function confirmDisconnect() {
+  // User confirmed disconnection — clear tokens and show auth form
+  disconnectConfirmService = null
   clearTokens()
 }
 
-function cancelLogout() {
-  // User cancelled logout — dismiss dialog
-  showLogoutDialog = false
+function cancelDisconnect() {
+  // User cancelled disconnection — dismiss dialog
+  disconnectConfirmService = null
   render()
 }
 
@@ -157,7 +151,7 @@ const CSS = `
   }
 
   #app {
-    padding: 16px;
+    padding: 16px 0;
     max-width: 360px;
   }
 
@@ -731,13 +725,12 @@ function render() {
   })
 
   if (authState === 'AUTHENTICATED') {
-    // Re-render header for authenticated state with logout option
+    // Re-render header for authenticated state
     const authenticatedHeaderHTML = renderHeader({
       figmaConnected: true,
       trelloConnected: true,
       onFigmaClick: () => handleBadgeClick('figma'),
       onTrelloClick: () => handleBadgeClick('trello'),
-      onLogout: showLogoutConfirmation,
     })
 
     let workflowHTML = ''
@@ -806,17 +799,18 @@ function render() {
         break
     }
 
-    const logoutDialogHTML = showLogoutDialog
+    const serviceName = disconnectConfirmService === 'figma' ? 'Figma' : 'Trello'
+    const disconnectDialogHTML = disconnectConfirmService
       ? `
         <div class="logout-dialog-overlay">
           <div class="logout-dialog">
-            <div class="logout-dialog-title">Clear credentials?</div>
+            <div class="logout-dialog-title">Disconnect ${serviceName}?</div>
             <div class="logout-dialog-message">
-              This will remove all stored credentials and return you to the setup form.
+              This will remove your ${serviceName} credentials and return you to the setup form.
             </div>
             <div class="logout-dialog-buttons">
-              <button class="logout-dialog-btn cancel" id="logout-cancel">Cancel</button>
-              <button class="logout-dialog-btn confirm" id="logout-confirm">Clear credentials</button>
+              <button class="logout-dialog-btn cancel" id="disconnect-cancel">Cancel</button>
+              <button class="logout-dialog-btn confirm" id="disconnect-confirm">Disconnect</button>
             </div>
           </div>
         </div>
@@ -828,7 +822,7 @@ function render() {
       <div class="app-content">
         ${workflowHTML}
       </div>
-      ${logoutDialogHTML}
+      ${disconnectDialogHTML}
     `
 
     attachHeaderHandlers({
@@ -836,7 +830,6 @@ function render() {
       trelloConnected: true,
       onFigmaClick: () => handleBadgeClick('figma'),
       onTrelloClick: () => handleBadgeClick('trello'),
-      onLogout: showLogoutConfirmation,
     })
 
     // Attach step-specific handlers
@@ -907,7 +900,7 @@ function render() {
       // 'creating': no interactive elements, no handlers needed
     }
 
-    attachLogoutHandlers()
+    attachDisconnectHandlers()
     return
   }
 
@@ -1005,16 +998,16 @@ function escapeAttr(s: string): string {
 // Event handlers (re-attached on every render)
 // ---------------------------------------------------------------------------
 
-function attachLogoutHandlers() {
-  // Logout confirmation dialog handlers (only present in AUTHENTICATED state with dialog open)
-  const logoutCancel = document.getElementById('logout-cancel') as HTMLButtonElement | null
-  if (logoutCancel) {
-    logoutCancel.addEventListener('click', cancelLogout)
+function attachDisconnectHandlers() {
+  // Disconnect confirmation dialog handlers (only present in AUTHENTICATED state with dialog open)
+  const disconnectCancel = document.getElementById('disconnect-cancel') as HTMLButtonElement | null
+  if (disconnectCancel) {
+    disconnectCancel.addEventListener('click', cancelDisconnect)
   }
 
-  const logoutConfirm = document.getElementById('logout-confirm') as HTMLButtonElement | null
-  if (logoutConfirm) {
-    logoutConfirm.addEventListener('click', confirmLogout)
+  const disconnectConfirm = document.getElementById('disconnect-confirm') as HTMLButtonElement | null
+  if (disconnectConfirm) {
+    disconnectConfirm.addEventListener('click', confirmDisconnect)
   }
 
   // Also allow clicking outside the dialog to cancel
@@ -1023,7 +1016,7 @@ function attachLogoutHandlers() {
     overlay.addEventListener('click', (e) => {
       // Only close if clicking on the overlay itself, not the dialog content
       if (e.target === overlay) {
-        cancelLogout()
+        cancelDisconnect()
       }
     })
   }

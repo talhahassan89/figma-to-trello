@@ -26,7 +26,7 @@ export function getErrorScreenCSS(): string {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 40px 24px;
+      padding: 40px 0;
       text-align: center;
     }
 

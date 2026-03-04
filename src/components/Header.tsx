@@ -6,7 +6,6 @@ export interface HeaderProps {
   trelloConnected: boolean
   onFigmaClick: () => void
   onTrelloClick: () => void
-  onLogout?: () => void
 }
 
 /**
@@ -14,11 +13,11 @@ export interface HeaderProps {
  * Returns HTML string to be inserted into the DOM
  */
 export function renderHeader(props: HeaderProps): string {
-  const figmaStatus = props.figmaConnected ? '✓ Connected' : '✗ Disconnected'
+  const figmaStatus = props.figmaConnected ? 'Connected' : 'Disconnected'
   const figmaColor = props.figmaConnected ? '#1bc47d' : '#f24822'
   const figmaClass = props.figmaConnected ? 'badge-connected' : 'badge-disconnected'
 
-  const trelloStatus = props.trelloConnected ? '✓ Connected' : '✗ Disconnected'
+  const trelloStatus = props.trelloConnected ? 'Connected' : 'Disconnected'
   const trelloColor = props.trelloConnected ? '#1bc47d' : '#f24822'
   const trelloClass = props.trelloConnected ? 'badge-connected' : 'badge-disconnected'
 
@@ -35,7 +34,6 @@ export function renderHeader(props: HeaderProps): string {
           <span class="badge-status">${trelloStatus}</span>
         </button>
       </div>
-      ${props.onLogout ? '<button class="header-logout" id="header-logout" title="Logout">⋯</button>' : ''}
     </div>
   `
 }
@@ -49,10 +47,11 @@ export function getHeaderCSS(): string {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      padding: 12px 0;
       border-bottom: 1px solid var(--figma-color-border, #e5e5e5);
       background: var(--figma-color-bg, #fff);
       gap: 12px;
+      width: 100%;
     }
 
     .header-title {
@@ -62,6 +61,7 @@ export function getHeaderCSS(): string {
       text-transform: uppercase;
       letter-spacing: 0.5px;
       flex-shrink: 0;
+      padding-left: 16px;
     }
 
     .badges-container {
@@ -91,10 +91,12 @@ export function getHeaderCSS(): string {
 
     .badge:hover {
       background: var(--badge-color, #f0f0f0);
-      opacity: 0.85;
+      color: #fff;
     }
 
     .badge:active {
+      background: var(--badge-color, #f0f0f0);
+      color: #fff;
       transform: scale(0.98);
     }
 
@@ -115,23 +117,6 @@ export function getHeaderCSS(): string {
       --badge-color: #f24822;
     }
 
-    .header-logout {
-      flex-shrink: 0;
-      padding: 6px 8px;
-      border: none;
-      background: transparent;
-      color: var(--figma-color-text-secondary, #666);
-      font-size: 16px;
-      line-height: 1;
-      cursor: pointer;
-      transition: color 0.15s;
-      font-family: inherit;
-    }
-
-    .header-logout:hover {
-      color: var(--figma-color-text, #333);
-    }
-
     /* Ensure app content area adjusts for header */
     #app {
       display: flex;
@@ -142,6 +127,7 @@ export function getHeaderCSS(): string {
     .app-content {
       flex: 1;
       overflow-y: auto;
+      padding: 0 16px;
     }
   `
 }
@@ -159,10 +145,5 @@ export function attachHeaderHandlers(props: HeaderProps): void {
   const trelloBadge = document.getElementById('header-trello-badge')
   if (trelloBadge) {
     trelloBadge.addEventListener('click', props.onTrelloClick)
-  }
-
-  const logoutBtn = document.getElementById('header-logout')
-  if (logoutBtn && props.onLogout) {
-    logoutBtn.addEventListener('click', props.onLogout)
   }
 }

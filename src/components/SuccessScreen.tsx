@@ -89,7 +89,7 @@ export function getSuccessScreenCSS(): string {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 28px 20px 20px;
+      padding: 28px 0 20px;
       text-align: center;
       overflow-y: auto;
     }

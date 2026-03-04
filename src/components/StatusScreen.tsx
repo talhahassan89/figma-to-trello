@@ -43,7 +43,7 @@ export function getStatusScreenCSS(): string {
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 32px 20px;
+      padding: 32px 0;
       text-align: center;
     }
 

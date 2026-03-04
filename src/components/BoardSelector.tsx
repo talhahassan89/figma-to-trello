@@ -119,7 +119,7 @@ export function renderBoardSelector(props: BoardSelectorProps): string {
 export function getBoardSelectorCSS(): string {
   return `
     .board-selector {
-      padding: 20px 16px;
+      padding: 20px 0;
     }
 
     .bs-heading {
