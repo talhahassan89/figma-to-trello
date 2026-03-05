@@ -50,6 +50,7 @@ These are intentional design choices in v1.0.0. Most are planned for future rele
 
 - **Comments do not sync in real time** — This is an export-on-demand workflow, not real-time sync. If someone adds a comment while you have the plugin open, you need to refresh to see it.
 - **No export history** — The plugin doesn't track which comments you've already exported. If you run the workflow twice on the same page, you might create duplicate cards.
+- **New cards appear at bottom of list** — Trello's default API behavior places new cards at the end of the list. Custom positioning is planned for v1.1.
 - **Trello only** — v1.0.0 supports Trello. Multi-platform support (Asana, MeisterTask, Monday.com) is planned for v1.1.
 - **Private plugin distribution only** — The plugin is distributed as a development plugin that you import yourself, not through Figma's Community marketplace.
 - **File-level comments excluded** — Comments not anchored to a specific component are intentionally hidden to keep the focus narrow.
