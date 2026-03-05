@@ -483,7 +483,7 @@ async function initCommentSelectStep() {
     commentsLoading = false
     if (result.authFailed) {
       // Figma PAT expired or invalid — show error in comment list with refresh button
-      commentsError = "Couldn't fetch comments — your Figma PAT may have expired. Please update your credentials and try refreshing."
+      commentsError = "Couldn't fetch comments — your Figma PAT may have expired or lacks file_comments:read permission. Click the Figma badge in the header to reconnect."
     } else {
       commentsError = result.error
     }
