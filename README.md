@@ -62,18 +62,22 @@ Before you can use the plugin, you need to provide it with two sets of credentia
 
 ### Trello API Key and Token
 
-1. **Log in to trello.com** in a web browser
-2. **Go to:** https://trello.com/power-ups/admin
-3. **Click "Create a Power-Up"** (you only need to do this once)
-4. **Give it a name** like "Figma to Trello" and continue
-5. **Copy your API Key** (shown on the screen after creation)
-6. **Paste the API Key into the plugin's Trello API Key field**
-7. **Click the "Token" link** in the plugin (or manually go to the Trello auth URL)
-8. **Authorize the application** when Trello asks
-9. **Copy the token** (a long string of characters) from the result page
-10. **Paste it into the plugin's Trello Token field**
+The plugin guides you through this with clickable help links:
 
-**Tip:** The plugin's auth form has a button that generates the Trello authorization URL automatically once you enter an API key. You don't need to remember the URL.
+1. **Open the plugin auth form**
+2. **Click the "?" next to the "API Key" field** — This opens Trello's Power-Ups admin page
+3. **In Trello, click "New"** under "Your Apps" section
+4. **Give it a name** like "Figma to Trello" and confirm
+5. **Copy your API Key** (shown on the screen after creation)
+6. **Paste the API Key into the plugin's API Key field**
+7. **In the plugin, enter your Trello username** in the User Token field
+8. **Click "Generate Token"** in the plugin (or manually authorize via the auth link)
+9. **Copy the token** (a long string of characters) from Trello's result page
+10. **Paste it into the plugin's Token field**
+
+**How to find your credentials if you already created them:**
+- **API Key:** Log in to https://trello.com/power-ups/admin and look in "Your Apps"
+- **Token:** Once you have an API Key, copy the token link from the same page
 
 **Keep your token safe:** The token gives full access to your Trello account from this plugin. Don't share it or commit it to version control.
 

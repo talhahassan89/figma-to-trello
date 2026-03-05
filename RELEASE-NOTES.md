@@ -20,6 +20,7 @@ First official release of the Figma to Trello plugin. Converts design review com
 - **Retry handling** for partial failures during card creation
 - **Page-change refresh** — comments update automatically when you switch pages in Figma
 - **Credential-specific error messages** guiding you to the right fix (Figma PAT vs. Trello token)
+- **Inline help links** — Click "?" next to API Key field to navigate directly to Trello's Power-Ups admin page
 
 ## Verified Requirements
 
@@ -60,20 +61,14 @@ For detailed installation instructions, including how to import the development 
 
 ## Known Issues & Workarounds
 
-### Trello Token Access (Note for Users)
+### Trello Token Access (Improved in v1.0.0)
 
-**Issue:** The link to the Trello token authorization page in the plugin header may display "App not found" error. This appears to be a temporary issue with Atlassian's redirect system.
+**How to get your token (quick version):**
+- Click the **"?" next to the API Key field** in the plugin auth form
+- This opens Trello's Power-Ups admin page directly
+- Follow the steps in README.md to create a Power-Up and copy your API Key and Token
 
-**Workaround:** You can still get your Trello token by:
-1. Going directly to https://trello.com/power-ups/admin in your browser
-2. Finding your Power-Up and copying the API Key
-3. Visiting the Trello authorization page manually by constructing the URL: `https://trello.com/1/authorize?expiration=never&name=Figma to Trello&scope=read,write&response_type=token&key=YOUR_API_KEY`
-4. Replace `YOUR_API_KEY` with your actual API key from step 2
-5. Copy the resulting token and paste it into the plugin
-
-Alternatively, search for "Figma to Trello" in your Trello Power-Ups settings and authorize from there.
-
-**Status:** We've reported this to Atlassian and will update this note once the link is restored. This does not affect core functionality — users can still generate tokens via manual steps.
+**Background:** The official Trello token documentation link was showing "App not found" errors. We've added a direct help link in the plugin that bypasses this issue entirely. The plugin now guides you step-by-step through finding your credentials.
 
 ## Bug Reports and Feedback
 
