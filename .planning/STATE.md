@@ -1,3 +1,19 @@
+---
+gsd_state_version: 1.0
+milestone: v1.1
+milestone_name: "Based on IMPROVEMENTS.md and feedback from Phase 3 testing:"
+status: planning
+stopped_at: Completed 03-02-PLAN.md — improve error messages for credentials
+last_updated: "2026-03-05T06:27:02.913Z"
+last_activity: 2026-03-04 — Phase 3 added to roadmap
+progress:
+  total_phases: 3
+  completed_phases: 2
+  total_plans: 18
+  completed_plans: 14
+  percent: 78
+---
+
 # Project State
 
 ## Project Reference
@@ -9,13 +25,13 @@ See: .planning/PROJECT.md (updated 2026-02-25)
 
 ## Current Position
 
-Phase: 2 of 2 (Comment-to-Card Workflow)
-Plan: 5 of 5 in current phase (02-05 auto tasks complete — AWAITING human-verify checkpoint)
-Status: **Phase 2 checkpoint** — ui.tsx integration complete; awaiting end-to-end Figma Desktop verification
-Last activity: 2026-02-28 — 02-05 Tasks 1-3 complete: Phase 2 fully wired into ui.tsx
-Next: Human verification of full workflow in Figma Desktop (Task 4 checkpoint)
+Phase: 3 of 3 (Production Release Checklist)
+Plan: 0 of TBD in current phase
+Status: **Phase 3 planning** — Production release preparation checklist
+Last activity: 2026-03-04 — Phase 3 added to roadmap
+Next: Plan Phase 3 production release checklist
 
-Progress: [████████████████████] Phase 1 100% complete | Phase 2 plans 1-5 auto tasks complete (5/5 pending verify)
+Progress: [████████░░] 78%
 
 ## Performance Metrics
 
@@ -36,8 +52,14 @@ Progress: [████████████████████] Phase 1
 - Trend: Fast and stable (focused single-responsibility plans)
 
 *Updated after each plan completion*
+| Phase 03-production-release-checklist P02 | 2 | 2 tasks | 1 files |
+| Phase 03-production-release-checklist P01 | 1 | 2 tasks | 0 files |
 
 ## Accumulated Context
+
+### Roadmap Evolution
+
+- Phase 3 added (2026-03-04): Production Release Checklist — final validation, documentation, and release preparation
 
 ### Decisions
 
@@ -124,6 +146,8 @@ Recent decisions affecting current work:
   - Page-scoped interaction only — avoids overwhelming the user
   - No backend server — PAT + token paste avoids infrastructure complexity
   - Two-thread architecture required — all fetch calls must live in UI iframe, not sandbox; Plugin API cannot read comments
+- [Phase 03-02]: Trello error includes 'in Settings' to disambiguate credential location; Figma auth error mentions both PAT expiry and missing file_comments:read scope; auth failures directed to badge click (in-app recovery)
+- [Phase 03-production-release-checklist]: PAGE_CHANGED handler placed in main window.onmessage dispatcher (not inside initCommentSelectStep) to keep event routing at top-level boundary
 
 ### Pending Todos
 
@@ -149,7 +173,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-02-28
-Stopped at: 02-05-PLAN.md — Tasks 1-3 complete (auto); Task 4 checkpoint:human-verify pending
+Last session: 2026-03-05T06:26:53.601Z
+Stopped at: Completed 03-02-PLAN.md — improve error messages for credentials
 Resume file: None
 Next: Human verification of complete workflow in Figma Desktop (Task 4)

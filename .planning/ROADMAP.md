@@ -66,7 +66,7 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
 | 2. Comment-to-Card Workflow | 5/5 | Complete | 2026-03-02 |
-| 3. Production Release Checklist | 0/6 | Planned | TBD |
+| 3. Production Release Checklist | 2/6 | In Progress|  |
 
 ## v1 Release Status
 
