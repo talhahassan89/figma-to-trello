@@ -1,6 +1,6 @@
 {
   "name": "figma-to-trello",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "scripts": {
     "build": "build-figma-plugin --minify && node scripts/fix-manifest.js",
     "watch": "build-figma-plugin --watch",
