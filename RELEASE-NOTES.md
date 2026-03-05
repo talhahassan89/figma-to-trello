@@ -20,7 +20,7 @@ First official release of the Figma to Trello plugin. Converts design review com
 - **Retry handling** for partial failures during card creation
 - **Page-change refresh** — comments update automatically when you switch pages in Figma
 - **Credential-specific error messages** guiding you to the right fix (Figma PAT vs. Trello token)
-- **Inline help links** — Click "?" next to API Key field to navigate directly to Trello's Power-Ups admin page
+- **Direct links to credential pages** — Click links in the plugin to navigate directly to Figma and Trello credential setup
 
 ## Verified Requirements
 
@@ -63,12 +63,13 @@ For detailed installation instructions, including how to import the development 
 
 ### Trello Token Access (Improved in v1.0.0)
 
-**How to get your token (quick version):**
-- Click the **"?" next to the API Key field** in the plugin auth form
+**How to get your token:**
+- Click the **"Get your Trello API key and Token →"** link in the plugin auth form
 - This opens Trello's Power-Ups admin page directly
-- Follow the steps in README.md to create a Power-Up and copy your API Key and Token
+- Create a new Power-Up or find your existing one
+- Copy your API Key and Token
 
-**Background:** The official Trello token documentation link was showing "App not found" errors. We've added a direct help link in the plugin that bypasses this issue entirely. The plugin now guides you step-by-step through finding your credentials.
+**Background:** The official Trello token documentation link was showing "App not found" errors. We've added a direct link in the plugin that takes you straight to Trello's Power-Ups admin page, bypassing the broken documentation link entirely.
 
 ## Bug Reports and Feedback
 

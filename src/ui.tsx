@@ -190,17 +190,6 @@ const CSS = `
   }
   .section-link:hover { text-decoration: underline; }
 
-  .inline-help-link {
-    display: inline;
-    font-size: 10px;
-    color: #18a0fb;
-    text-decoration: none;
-    margin-left: 4px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  .inline-help-link:hover { text-decoration: underline; }
-
   /* Field wrapper */
   .field-wrap {
     position: relative;
@@ -956,12 +945,10 @@ function render() {
       <!-- Trello section -->
       <div class="section">
         <div class="section-title">Trello</div>
+        <a class="section-link" id="trello-link" href="#" data-url="https://trello.com/power-ups/admin">Get your Trello API key and Token →</a>
 
         <div class="field-wrap">
-          <label class="field-label" for="trello-key">
-            API Key
-            <a class="inline-help-link" id="trello-key-help" href="#" data-url="https://trello.com/power-ups/admin" title="How to get your API Key">?</a>
-          </label>
+          <label class="field-label" for="trello-key">API Key</label>
           <input
             id="trello-key"
             type="password"
@@ -1050,17 +1037,7 @@ function attachHandlers() {
   if (trelloLink) {
     trelloLink.addEventListener('click', (e) => {
       e.preventDefault()
-      const url = (trelloLink as HTMLAnchorElement).dataset.url ?? 'https://trello.com'
-      sendToSandbox({ type: 'OPEN_URL', url })
-    })
-  }
-
-  // Trello API Key help link
-  const trelloKeyHelp = document.getElementById('trello-key-help')
-  if (trelloKeyHelp) {
-    trelloKeyHelp.addEventListener('click', (e) => {
-      e.preventDefault()
-      const url = (trelloKeyHelp as HTMLAnchorElement).dataset.url ?? 'https://trello.com/power-ups/admin'
+      const url = (trelloLink as HTMLAnchorElement).dataset.url ?? 'https://trello.com/power-ups/admin'
       sendToSandbox({ type: 'OPEN_URL', url })
     })
   }
