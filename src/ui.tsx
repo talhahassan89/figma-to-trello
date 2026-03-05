@@ -602,7 +602,7 @@ async function handleCreateCards() {
   const allFailed = !anySucceeded
 
   if (allFailed) {
-    creationError = "Couldn't create cards — please check your Trello API Key and Token and try again."
+    creationError = "Couldn't create cards — check your Trello API Key and Token in Settings and try again."
     workflowStep = 'error'
   } else {
     workflowStep = 'success'
@@ -670,7 +670,7 @@ async function handleRetryFailed() {
   const anySucceeded = creationResults.some(r => r.cardUrl)
   workflowStep = anySucceeded ? 'success' : 'error'
   if (!anySucceeded) {
-    creationError = "Couldn't create cards — please check your Trello API Key and Token and try again."
+    creationError = "Couldn't create cards — check your Trello API Key and Token in Settings and try again."
   }
   render()
 }
