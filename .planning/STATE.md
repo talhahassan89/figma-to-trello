@@ -3,8 +3,8 @@ gsd_state_version: 1.0
 milestone: v1.1
 milestone_name: "Based on IMPROVEMENTS.md and feedback from Phase 3 testing:"
 status: planning
-stopped_at: Completed 03-02-PLAN.md — improve error messages for credentials
-last_updated: "2026-03-05T06:27:02.913Z"
+stopped_at: Completed 03-01-PLAN.md
+last_updated: "2026-03-05T06:27:13.571Z"
 last_activity: 2026-03-04 — Phase 3 added to roadmap
 progress:
   total_phases: 3
@@ -148,6 +148,7 @@ Recent decisions affecting current work:
   - Two-thread architecture required — all fetch calls must live in UI iframe, not sandbox; Plugin API cannot read comments
 - [Phase 03-02]: Trello error includes 'in Settings' to disambiguate credential location; Figma auth error mentions both PAT expiry and missing file_comments:read scope; auth failures directed to badge click (in-app recovery)
 - [Phase 03-production-release-checklist]: PAGE_CHANGED handler placed in main window.onmessage dispatcher (not inside initCommentSelectStep) to keep event routing at top-level boundary
+- [Phase 03-production-release-checklist]: PAGE_CHANGED auto-refresh only triggers when workflowStep === 'comment-select'; other steps silently absorb page changes
 
 ### Pending Todos
 
@@ -173,7 +174,7 @@ None.
 
 ## Session Continuity
 
-Last session: 2026-03-05T06:26:53.601Z
-Stopped at: Completed 03-02-PLAN.md — improve error messages for credentials
+Last session: 2026-03-05T06:27:13.568Z
+Stopped at: Completed 03-01-PLAN.md
 Resume file: None
 Next: Human verification of complete workflow in Figma Desktop (Task 4)
