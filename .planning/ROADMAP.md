@@ -66,7 +66,7 @@ Phases execute in numeric order: 1 → 2 → 3
 |-------|----------------|--------|-----------|
 | 1. Foundation and Auth | 6/6 | Complete | 2026-02-27 |
 | 2. Comment-to-Card Workflow | 5/5 | Complete | 2026-03-02 |
-| 3. Production Release Checklist | 2/6 | In Progress|  |
+| 3. Production Release Checklist | 4/6 | In Progress | 2026-03-05 |
 
 ## v1 Release Status
 
@@ -92,10 +92,10 @@ Phase 1 and 2 complete. Phase 3 in planning for production validation and releas
 **Plans**: 6 plans
 
 Plans:
-- [ ] 03-01-PLAN.md — Fix page-change refresh (comments update when switching pages)
-- [ ] 03-02-PLAN.md — Improve error messages (Trello credentials, Figma PAT clarity)
-- [ ] 03-03-PLAN.md — Build with fixes and verify plugin loads in Figma Desktop
-- [ ] 03-04-PLAN.md — Execute comprehensive manual E2E test matrix (49 scenarios)
+- [x] 03-01-PLAN.md — Fix page-change refresh (comments update when switching pages) (COMPLETE)
+- [x] 03-02-PLAN.md — Improve error messages (Trello credentials, Figma PAT clarity) (COMPLETE)
+- [x] 03-03-PLAN.md — Build with fixes and verify plugin loads in Figma Desktop (COMPLETE)
+- [x] 03-04-PLAN.md — Execute comprehensive manual E2E test matrix (49 scenarios) (COMPLETE)
 - [ ] 03-05-PLAN.md — Create README.md and RELEASE-NOTES.md documentation
 - [ ] 03-06-PLAN.md — Package release, tag v1.0.0, prepare for distribution
 
@@ -106,11 +106,11 @@ Plans:
 Phases are executed as sequential waves for optimal parallelization:
 
 **Phase 3 Wave Structure:**
-- Wave 1 (Parallel): 03-01, 03-02 — Fix page-change and error messages
-- Wave 2: 03-03 — Build and verify in Figma Desktop
-- Wave 3: 03-04 — Manual E2E test matrix (requires human)
-- Wave 4: 03-05 — Documentation (README, release notes)
-- Wave 5: 03-06 — Package, tag, distribution prep
+- Wave 1 (Parallel): 03-01, 03-02 — Fix page-change and error messages (COMPLETE)
+- Wave 2: 03-03 — Build and verify in Figma Desktop (COMPLETE)
+- Wave 3: 03-04 — Manual E2E test matrix (COMPLETE — all 49 scenarios passed)
+- Wave 4: 03-05 — Documentation (README, release notes) (IN PROGRESS)
+- Wave 5: 03-06 — Package, tag, distribution prep (PENDING)
 
 ---
 
